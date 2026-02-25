@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toko Buku SATU</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Sora',system-ui,sans-serif;background:#f5f2ed;color:#1a2e1f;min-height:100vh}
+  ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#f0ede8}::-webkit-scrollbar-thumb{background:#b5a98a;border-radius:4px}
+  /* Header */
+  header{background:#fff;border-bottom:1px solid #e0d9ce;position:sticky;top:0;z-index:100;padding:12px 16px}
+  .header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;max-width:860px;margin-left:auto;margin-right:auto}
+  .logo{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none}
+  .logo-icon{font-size:26px;line-height:1}
+  .logo-text{font-weight:800;font-size:16px;color:#1b4332;line-height:1}
+  .logo-sub{font-size:10px;color:#9c8f7d;font-weight:500}
+  .header-actions{display:flex;align-items:center;gap:10px}
+  .pts-badge{background:#fef3c7;color:#78350f;font-size:11px;font-weight:700;padding:5px 10px;border-radius:99px;cursor:pointer;display:none;align-items:center;gap:4px}
+  @media(min-width:460px){.pts-badge{display:flex}}
+  .cart-btn{position:relative;background:none;border:none;font-size:22px;cursor:pointer;padding:2px}
+  .cart-badge{position:absolute;top:-4px;right:-4px;background:#dc2626;color:#fff;font-size:9px;font-weight:700;width:16px;height:16px;border-radius:50%;align-items:center;justify-content:center;display:none}
+  /* Search */
+  .search-wrap{position:relative;max-width:860px;margin:0 auto}
+  .search-input{width:100%;padding:10px 36px;border-radius:12px;border:2px solid #e0d9ce;background:#faf8f5;font-family:inherit;font-size:13px;color:#1a2e1f;transition:border-color .2s}
+  .search-input:focus{outline:none;border-color:#2d6a4f}
+  .search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none}
+  .search-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:14px;cursor:pointer;color:#9c8f7d;display:none}
+  .search-drop{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid #e0d9ce;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.12);z-index:200;overflow:hidden;display:none}
+  .search-drop.open{display:block}
+  .search-item{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;border-bottom:1px solid #f5f2ed;transition:background .15s}
+  .search-item:hover{background:#f5f2ed}
+  .search-item-emoji{font-size:22px;flex-shrink:0}
+  .search-item-name{font-weight:600;font-size:13px}
+  .search-item-author{font-size:11px;color:#9c8f7d}
+  .search-item-price{font-weight:700;font-size:13px;color:#1b4332;margin-left:auto;white-space:nowrap}
+  .search-see-all{display:block;width:100%;padding:10px;text-align:center;font-size:13px;font-weight:600;color:#2d6a4f;background:#f0faf5;border:none;cursor:pointer;font-family:inherit;border-top:1px solid #e0d9ce}
+  /* Nav */
+  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e0d9ce;z-index:100;display:flex;justify-content:space-around;padding:4px 0 6px}
+  .nav-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px;background:none;border:none;cursor:pointer;font-family:inherit;position:relative;min-width:44px}
+  .nav-emoji{font-size:18px;line-height:1}
+  .nav-label{font-size:9px;font-weight:600;color:#9c8f7d}
+  .nav-btn.active .nav-label{color:#1b4332}
+  .nav-btn.active::after{content:'';position:absolute;bottom:-6px;left:20%;right:20%;height:2px;background:#2d6a4f;border-radius:2px}
+  .nav-badge{position:absolute;top:0;right:4px;background:#dc2626;color:#fff;font-size:8px;font-weight:700;width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  /* Pages */
+  main{max-width:860px;margin:0 auto;padding:16px 14px 100px}
+  .page{display:none}.page.active{display:block}
+  /* Cards */
+  .card{background:#fdfcf9;border:1px solid #e8e2d8;border-radius:16px;overflow:hidden}
+  /* Buttons */
+  .btn{padding:9px 20px;border-radius:10px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .15s;border:none;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+  .btn:hover{opacity:.88}
+  .btn-green{background:#2d6a4f;color:#fff}
+  .btn-white{background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.5)}
+  .btn-outline{background:transparent;border:1.5px solid #2d6a4f;color:#2d6a4f}
+  .btn-purple{background:#5b21b6;color:#fff}
+  .btn-full{width:100%;justify-content:center;font-size:15px;padding:14px;border-radius:12px}
+  .btn-dis{background:#d1d5db;color:#9ca3af;cursor:not-allowed;opacity:1}
+  /* Hero */
+  .hero{background:#1b4332;border-radius:20px;padding:28px 24px;color:#fff;position:relative;overflow:hidden;margin-bottom:20px}
+  .hero::before{content:'📚';position:absolute;right:-10px;top:50%;transform:translateY(-50%);font-size:120px;opacity:.06;pointer-events:none}
+  .hero-sub{font-size:11px;font-weight:600;color:#6ee7b7;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+  .hero h1{font-size:26px;font-weight:800;line-height:1.25;margin-bottom:8px}
+  .hero p{font-size:13px;color:#a7f3d0;margin-bottom:18px;max-width:260px;line-height:1.6}
+  .hero-btns{display:flex;flex-wrap:wrap;gap:10px}
+  .hero-pts{position:absolute;top:18px;right:20px;background:rgba(255,255,255,.12);border-radius:12px;padding:8px 14px;text-align:center;cursor:pointer}
+  .hero-pts-val{font-size:22px;font-weight:800;color:#fff}
+  .hero-pts-lab{font-size:10px;color:#6ee7b7}
+  .hero-pts-lvl{font-size:10px;font-weight:700;margin-top:2px}
+  /* Grid */
+  .grid-4{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(min-width:580px){.grid-4{grid-template-columns:repeat(4,1fr)}}
+  .product-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  @media(min-width:700px){.product-grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:360px){.product-grid{grid-template-columns:1fr}}
+  /* Section header */
+  .sec-hdr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+  .sec-hdr h2{font-size:20px;font-weight:700}
+  .sec-link{font-size:13px;font-weight:600;color:#2d6a4f;cursor:pointer}
+  /* Promo */
+  .promo-card{padding:14px;border-radius:14px;background:#fdfcf9;border:1px solid #e0d9ce;cursor:pointer;transition:transform .15s,box-shadow .15s}
+  .promo-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08)}
+  .promo-emoji{font-size:22px;margin-bottom:6px}
+  .promo-title{font-weight:700;font-size:13px}
+  .promo-sub{font-size:11px;color:#9c8f7d;margin-top:2px}
+  /* Stats */
+  .stats-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;margin-bottom:20px}
+  .stat-card{background:#fdfcf9;border:1px solid #e8e2d8;border-radius:14px;padding:12px 16px;text-align:center;flex-shrink:0;min-width:90px}
+  .stat-val{font-size:22px;font-weight:800;color:#1b4332}
+  .stat-lab{font-size:10px;color:#9c8f7d;font-weight:500;margin-top:2px}
+  /* Product card */
+  .product-card{background:#fdfcf9;border:1px solid #e8e2d8;border-radius:16px;overflow:hidden;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column}
+  .product-card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.1)}
+  .product-emoji-box{background:#f0ece4;display:flex;align-items:center;justify-content:center;padding:20px 10px;font-size:52px;line-height:1}
+  .product-body{padding:12px;flex:1;display:flex;flex-direction:column}
+  .product-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+  .tag{display:inline-block;font-size:10px;font-weight:700;border:1.5px solid currentColor;border-radius:3px;padding:1px 6px;letter-spacing:.04em;text-transform:uppercase}
+  .tag-green{color:#2d6a4f}.tag-red{color:#dc2626}.tag-amber{color:#b45309}
+  .product-name{font-weight:700;font-size:14px;line-height:1.3;margin-bottom:3px}
+  .product-author{font-size:11px;color:#9c8f7d;margin-bottom:4px}
+  .product-desc{font-size:11px;color:#7c7263;line-height:1.55;margin-bottom:8px;flex:1}
+  .stars{display:flex;gap:1px;align-items:center;margin-bottom:8px}
+  .star-on{color:#d97706;font-size:12px}.star-off{color:#ddd5c5;font-size:12px}
+  .rating-text{font-size:11px;color:#9c8f7d;margin-left:4px}
+  .stock-ok{color:#16a34a;font-size:11px;font-weight:600;margin-left:6px}
+  .stock-low{color:#dc2626;font-size:11px;font-weight:600;margin-left:6px}
+  .product-price{font-size:18px;font-weight:800;color:#1b4332}
+  .product-pts{font-size:11px;color:#b45309;margin-top:1px}
+  .product-actions{display:flex;gap:6px;margin-top:10px}
+  .product-actions .btn{font-size:12px;padding:7px 12px;flex:1}
+  .btn-pb{background:#ede9fe;color:#5b21b6;border-radius:10px;font-weight:700;font-size:12px;padding:7px 10px;cursor:pointer;border:none;font-family:inherit;transition:background .15s;flex-shrink:0}
+  .btn-pb:hover{background:#ddd6fe}
+  /* Cat pills */
+  .cat-pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px}
+  .cat-pill{flex-shrink:0;padding:7px 14px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid #ddd5c5;background:#fdfcf9;color:#5c5145;font-family:inherit;transition:all .15s}
+  .cat-pill.active{background:#2d6a4f;color:#fff;border-color:#2d6a4f}
+  .cat-pill:hover:not(.active){border-color:#2d6a4f;color:#2d6a4f}
+  /* Badges */
+  .badge-green{background:#d1fae5;color:#065f46;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;display:inline-block}
+  .badge-amber{background:#fef3c7;color:#78350f;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;display:inline-block}
+  .badge-purple{background:#ede9fe;color:#5b21b6;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;display:inline-block}
+  .badge-blue{background:#dbeafe;color:#1e40af;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;display:inline-block}
+  /* Branch */
+  .branch-card{background:#fdfcf9;border:1px solid #e8e2d8;border-radius:16px;padding:18px;cursor:pointer;transition:transform .15s,box-shadow .15s;margin-bottom:12px}
+  .branch-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.09)}
+  .branch-card.selected{box-shadow:0 0 0 2px #2d6a4f}
+  .branch-name{font-size:16px;font-weight:700;margin-bottom:2px}
+  .branch-addr{font-size:12px;color:#9c8f7d;margin-bottom:2px}
+  .branch-area{font-size:11px;color:#b5a98a;margin-bottom:10px}
+  .branch-meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#7c7263;margin-bottom:12px}
+  .branch-btns{display:flex;gap:10px}
+  .branch-btns .btn{flex:1;justify-content:center;font-size:13px;padding:9px}
+  .express-note{margin-bottom:12px;background:#d1fae5;color:#065f46;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:600}
+  /* Prebook */
+  .prebook-header{background:linear-gradient(135deg,#5b21b6,#7c3aed);color:#fff;border-radius:20px;padding:24px 20px;margin-bottom:20px}
+  .prebook-header h2{font-size:22px;font-weight:800;margin-bottom:4px}
+  .prebook-header p{font-size:13px;color:#ddd6fe}
+  .prebook-benefits{background:#faf7f2;border:1px solid #ded6c9;border-radius:14px;padding:16px;margin-bottom:16px}
+  .prebook-benefits h3{font-size:13px;font-weight:700;color:#5b21b6;margin-bottom:10px}
+  .prebook-benefits ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media(max-width:400px){.prebook-benefits ul{grid-template-columns:1fr}}
+  .prebook-benefits li{font-size:12px;color:#3a2e50;display:flex;gap:6px;align-items:flex-start}
+  .prebook-item{background:#fdfcf9;border:1px solid #e8e2d8;border-radius:14px;padding:14px;display:flex;gap:14px;margin-bottom:12px;transition:transform .15s}
+  .prebook-item:hover{transform:translateY(-2px)}
+  .prebook-emoji{font-size:42px;flex-shrink:0}
+  .prebook-info{flex:1}
+  .prebook-name{font-weight:700;font-size:14px;margin-bottom:2px}
+  .prebook-author{font-size:11px;color:#9c8f7d;margin-bottom:4px}
+  .prebook-desc{font-size:11px;color:#7c7263;line-height:1.55;margin-bottom:8px}
+  .prebook-prices{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+  .prebook-old{font-size:12px;color:#b5a98a;text-decoration:line-through}
+  .prebook-new{font-size:17px;font-weight:800;color:#5b21b6}
+  .prebook-save{font-size:10px;font-weight:700;background:#ede9fe;color:#5b21b6;padding:2px 8px;border-radius:99px}
+  /* Cart */
+  .cart-item{background:#fdfcf9;border:1px solid #e8e2d8;border-radius:14px;padding:14px;display:flex;gap:12px;margin-bottom:10px}
+  .cart-emoji{font-size:36px;flex-shrink:0}
+  .cart-info{flex:1}
+  .cart-name{font-weight:700;font-size:14px;margin-bottom:2px}
+  .cart-price{font-size:14px;font-weight:700;color:#1b4332;margin-bottom:4px}
+  .cart-old{font-size:11px;color:#b5a98a;text-decoration:line-through;margin-bottom:6px}
+  .qty-wrap{display:inline-flex;align-items:center;border:1.5px solid #ddd5c5;border-radius:8px;overflow:hidden}
+  .qty-btn{background:none;border:none;padding:4px 10px;font-size:16px;cursor:pointer;color:#5c5145;font-family:inherit;transition:background .1s}
+  .qty-btn:hover{background:#f5f2ed}
+  .qty-val{padding:4px 10px;font-weight:700;font-size:14px;border-left:1.5px solid #ddd5c5;border-right:1.5px solid #ddd5c5}
+  .remove-btn{background:none;border:none;color:#dc2626;font-size:12px;font-weight:600;cursor:pointer;margin-left:12px;font-family:inherit}
+  .cart-right{text-align:right;flex-shrink:0}
+  .cart-subtotal{font-weight:800;font-size:15px;color:#1b4332}
+  .cart-pts-earned{font-size:11px;color:#b45309;margin-top:4px}
+  /* Summary */
+  .summary-box{background:#faf7f2;border:1px solid #ded6c9;border-radius:16px;padding:18px;margin-top:16px}
+  .summary-box h3{font-size:15px;font-weight:700;margin-bottom:12px}
+  .summary-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
+  .summary-green{color:#2d6a4f}
+  .summary-total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;border-top:1px solid #ddd5c5;padding-top:12px;margin-top:8px;color:#1b4332}
+  .pts-preview{background:#fef3c7;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:12px;font-weight:600;color:#78350f}
+  /* Checkout */
+  .step-hdr{display:flex;align-items:center;gap:8px;margin-bottom:20px}
+  .step-back{background:none;border:none;font-size:20px;cursor:pointer;color:#7c7263;font-family:inherit;padding:2px 6px}
+  .step-title{font-size:22px;font-weight:800}
+  .delivery-opt{display:flex;align-items:center;gap:14px;background:#fdfcf9;border:1px solid #e8e2d8;border-radius:14px;padding:16px;cursor:pointer;width:100%;text-align:left;margin-bottom:10px;font-family:inherit;transition:transform .15s,box-shadow .15s}
+  .delivery-opt:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+  .delivery-emoji{font-size:28px;flex-shrink:0}
+  .delivery-title{font-size:15px;font-weight:700}
+  .delivery-desc{font-size:12px;color:#7c7263;margin-top:2px}
+  .delivery-arrow{margin-left:auto;font-size:18px;color:#b5a98a}
+  .pay-method{display:flex;align-items:center;gap:14px;background:#fdfcf9;border:2px solid #e8e2d8;border-radius:14px;padding:14px 16px;cursor:pointer;width:100%;text-align:left;margin-bottom:10px;font-family:inherit;transition:border-color .15s}
+  .pay-method:hover{border-color:#2d6a4f}
+  .pay-method.selected{border-color:#2d6a4f;background:#f0faf5}
+  .pay-emoji{font-size:24px;flex-shrink:0}
+  .pay-name{font-weight:700;font-size:14px}
+  .pay-desc{font-size:12px;color:#7c7263}
+  .pay-radio{margin-left:auto;width:20px;height:20px;border-radius:50%;border:2px solid #ddd5c5;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .pay-radio.checked{border-color:#2d6a4f;background:#2d6a4f;color:#fff;font-size:10px;font-weight:800}
+  /* Success */
+  .success-banner{background:linear-gradient(135deg,#1b4332,#2d6a4f);border-radius:20px;padding:32px 20px;text-align:center;color:#fff;margin-bottom:16px}
+  .success-banner .big-e{font-size:52px;margin-bottom:10px}
+  .success-banner h2{font-size:26px;font-weight:800;margin-bottom:6px}
+  .success-banner p{font-size:13px;color:#a7f3d0}
+  .order-info-card{background:#fdfcf9;border:1px solid #e8e2d8;border-radius:16px;padding:18px;margin-bottom:12px}
+  .oi-center{text-align:center;margin-bottom:14px}
+  .oi-ordernum{font-size:20px;font-weight:800;color:#1b4332}
+  .oi-date{font-size:12px;color:#9c8f7d;margin-top:3px}
+  .oi-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;border-top:1px solid #e8e2d8;padding-top:14px}
+  .oi-label{font-size:11px;color:#9c8f7d;margin-bottom:2px}
+  .oi-val{font-weight:600}
+  .pts-earned-box{background:#fef3c7;border-radius:12px;padding:12px 16px;text-align:center;font-size:13px;font-weight:600;color:#78350f;margin-top:12px}
+  .two-btns{display:flex;gap:10px;margin-top:8px}
+  .two-btns .btn{flex:1}
+  /* Orders */
+  .orders-header{background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff;border-radius:20px;padding:22px 20px;margin-bottom:20px}
+  .orders-header h2{font-size:22px;font-weight:800;margin-bottom:4px}
+  .orders-header p{font-size:13px;color:#fef3c7}
+  .user-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .user-stat{background:#fdfcf9;border:1px solid #e8e2d8;border-radius:14px;padding:12px;text-align:center}
+  .user-stat-val{font-size:22px;font-weight:800}
+  .user-stat-name{font-size:10px;font-weight:600;color:#5c5145}
+  .user-stat-sub{font-size:10px;color:#9c8f7d;margin-top:2px}
+  .prog-wrap{background:#fdfcf9;border:1px solid #e8e2d8;border-radius:14px;padding:14px;margin-bottom:16px}
+  .prog-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px}
+  .prog-label span:first-child{font-weight:700}
+  .prog-label span:last-child{color:#9c8f7d}
+  .prog-track{background:#e8e2d8;border-radius:99px;height:8px;overflow:hidden}
+  .prog-fill{height:100%;background:linear-gradient(to right,#d97706,#f59e0b);border-radius:99px;transition:width .5s ease}
+  .reward-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+  @media(max-width:420px){.reward-grid{grid-template-columns:1fr}}
+  .reward-card{background:#fdfcf9;border:1px solid #e8e2d8;border-radius:14px;padding:14px}
+  .reward-top{display:flex;gap:10px;margin-bottom:10px}
+  .reward-icon-box{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  .reward-name{font-weight:700;font-size:13px;margin-bottom:2px}
+  .reward-desc{font-size:11px;color:#7c7263;line-height:1.4}
+  .reward-bottom{display:flex;justify-content:space-between;align-items:center}
+  .reward-pts{font-weight:800;font-size:14px}
+  .reward-btn{font-size:12px;font-weight:700;padding:6px 14px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;transition:opacity .15s;color:#fff}
+  .reward-btn:hover{opacity:.85}
+  .reward-btn-dis{background:#e8e2d8;color:#9c8f7d;cursor:not-allowed;font-size:11px;padding:6px 8px}
+  .ohi{background:#fdfcf9;border:1px solid #e8e2d8;border-radius:14px;padding:14px;cursor:pointer;margin-bottom:10px;transition:transform .15s,box-shadow .15s}
+  .ohi:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.08)}
+  .ohi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+  .ohi-num{font-weight:700;font-size:14px}
+  .ohi-date{font-size:11px;color:#9c8f7d;margin-top:2px}
+  .ohi-total{font-weight:800;font-size:14px;color:#1b4332;margin-top:4px}
+  .ohi-meta{font-size:12px;color:#7c7263;display:flex;flex-wrap:wrap;gap:8px}
+  .ohi-pts{color:#b45309;font-weight:600}
+  /* Modal */
+  .modal-bd{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);z-index:500;display:flex;align-items:flex-end;justify-content:center}
+  @media(min-width:580px){.modal-bd{align-items:center;padding:20px}}
+  .modal-box{background:#fff;border-radius:24px 24px 0 0;max-width:520px;width:100%;max-height:85vh;overflow-y:auto;padding:22px 20px 30px;animation:mup .3s cubic-bezier(.16,1,.3,1)}
+  @media(min-width:580px){.modal-box{border-radius:20px}}
+  @keyframes mup{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .modal-title{font-size:18px;font-weight:800}
+  .modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:#9c8f7d}
+  .om-item{display:flex;gap:10px;align-items:center;background:#f5f2ed;border-radius:10px;padding:10px;margin-bottom:8px}
+  .om-emoji{font-size:26px;flex-shrink:0}
+  .om-name{font-weight:600;font-size:13px}
+  .om-qty{font-size:11px;color:#9c8f7d}
+  .om-price{font-weight:700;font-size:13px;color:#1b4332;margin-left:auto;white-space:nowrap}
+  .om-summary{background:#f5f2ed;border-radius:12px;padding:12px 14px;margin-top:10px}
+  .om-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+  .om-total{display:flex;justify-content:space-between;font-size:17px;font-weight:800;color:#1b4332;border-top:1px solid #ddd5c5;padding-top:10px;margin-top:6px}
+  .om-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .om-info{border-radius:10px;padding:10px;font-size:12px}
+  /* Reward modal */
+  .rmi{display:flex;gap:14px;align-items:center;background:#fdfcf9;border:1px solid #e8e2d8;border-radius:14px;padding:14px;margin-bottom:10px}
+  .rmi-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .rmi-body{flex:1}
+  .rmi-name{font-weight:700;font-size:13px}
+  .rmi-desc{font-size:11px;color:#7c7263;margin-top:2px}
+  .rmi-pts{font-weight:800;font-size:13px;margin-top:4px}
+  .earn-box{background:#faf7f2;border:1px solid #ded6c9;border-radius:12px;padding:14px;margin-top:14px}
+  .earn-box h4{font-size:13px;font-weight:700;margin-bottom:8px}
+  .earn-box li{font-size:12px;color:#5c5145;margin-bottom:4px;list-style:none;display:flex;gap:6px}
+  /* Empty */
+  .empty-state{background:#fdfcf9;border:1px solid #e8e2d8;border-radius:20px;padding:50px 20px;text-align:center}
+  .empty-emoji{font-size:50px;margin-bottom:12px}
+  .empty-title{font-weight:700;font-size:16px;margin-bottom:4px}
+  .empty-sub{font-size:13px;color:#9c8f7d;margin-bottom:16px}
+  /* Branch picker */
+  .branch-picker{background:#fdfcf9;border:1px solid #e8e2d8;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .bp-label{font-size:11px;color:#9c8f7d;margin-bottom:2px}
+  .bp-name{font-weight:700;font-size:14px}
+  .bp-addr{font-size:11px;color:#9c8f7d}
+  /* Why SATU */
+  .why-satu{background:#fdfcf9;border:1px solid #e8e2d8;border-radius:20px;padding:20px;margin-top:20px}
+  .why-satu h2{font-size:18px;font-weight:700;margin-bottom:16px}
+  .why-grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:500px){.why-grid{grid-template-columns:repeat(3,1fr)}}
+  .why-item{display:flex;gap:10px;align-items:flex-start}
+  .why-emoji{font-size:22px;flex-shrink:0}
+  .why-title{font-weight:700;font-size:13px;margin-bottom:3px}
+  .why-desc{font-size:12px;color:#7c7263;line-height:1.55}
+  /* Toast */
+  #toasts{position:fixed;top:76px;right:14px;z-index:1000;display:flex;flex-direction:column;gap:8px;max-width:300px}
+  .toast{background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.12);padding:12px 16px;display:flex;align-items:flex-start;gap:10px;font-size:13px;animation:ti .3s cubic-bezier(.16,1,.3,1)}
+  @keyframes ti{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+  .toast.ex{animation:to .3s ease-in forwards}
+  @keyframes to{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(100%)}}
+  .toast.s{border-left:4px solid #10b981}.toast.i{border-left:4px solid #3b82f6}.toast.w{border-left:4px solid #f59e0b}.toast.e{border-left:4px solid #ef4444}
+  .ti-s{color:#10b981;font-weight:800}.ti-i{color:#3b82f6;font-weight:800}.ti-w{color:#f59e0b;font-weight:800}.ti-e{color:#ef4444;font-weight:800}
+</style>
+</head>
+<body>
+
+<div id="toasts"></div>
+
+<header>
+  <div class="header-top">
+    <div class="logo" onclick="goPage('home')">
+      <span class="logo-icon">📚</span>
+      <div>
+        <div class="logo-text">Toko Buku SATU</div>
+        <div class="logo-sub">Buku & Alat Tulis Mahasiswa</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="pts-badge" id="pts-hdr" onclick="goPage('orders')">⭐ <span id="pts-hdr-val">1250</span> pts</div>
+      <button class="cart-btn" onclick="goPage('cart')">🛒<span class="cart-badge" id="cart-badge">0</span></button>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="s-inp" type="text" placeholder="Cari buku, penulis, atau alat tulis..." oninput="onSearch(this.value)" onblur="setTimeout(closeSearch,200)">
+    <button class="search-clear" id="s-clr" onclick="clearSearch()">✕</button>
+    <div class="search-drop" id="s-drop"></div>
+  </div>
+</header>
+
+<main>
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <div class="hero-sub">Toko Buku SATU</div>
+      <h1>Buku yang tepat,<br>di waktu yang tepat.</h1>
+      <p>Lengkap untuk mahasiswa — buku kuliah, novel, hingga alat tulis premium.</p>
+      <div class="hero-btns">
+        <button class="btn btn-green" onclick="goPage('products')">Lihat Semua Produk</button>
+        <button class="btn btn-white" onclick="goPage('prebook')">Pre-Book Sekarang</button>
+      </div>
+      <div class="hero-pts" onclick="goPage('orders')">
+        <div class="hero-pts-val" id="h-pts">1250</div>
+        <div class="hero-pts-lab">Poin</div>
+        <div class="hero-pts-lvl" id="h-lvl" style="color:#fcd34d">● Gold</div>
+      </div>
+    </div>
+    <div class="grid-4" id="promo-cards" style="margin-bottom:20px"></div>
+    <div class="stats-row" id="stats-row"></div>
+    <div class="sec-hdr"><h2>Produk Populer</h2><span class="sec-link" onclick="goPage('products')">Lihat semua →</span></div>
+    <div class="product-grid" id="popular-grid"></div>
+    <div class="why-satu">
+      <h2>Kenapa Toko Buku SATU?</h2>
+      <div class="why-grid">
+        <div class="why-item"><span class="why-emoji">🔍</span><div><div class="why-title">Stok Real-Time</div><div class="why-desc">Cek ketersediaan langsung dari aplikasi, tidak perlu telepon dulu.</div></div></div>
+        <div class="why-item"><span class="why-emoji">🚀</span><div><div class="why-title">Antar Super Cepat</div><div class="why-desc">Jarak ≤ 1 km diantar dalam 45 menit. Gratis ongkir tanpa minimum.</div></div></div>
+        <div class="why-item"><span class="why-emoji">🎁</span><div><div class="why-title">Poin Setiap Belanja</div><div class="why-desc">Rp 1.000 = 10 poin. Tukar dengan voucher, buku gratis, atau merchandise.</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-products">
+    <div style="background:linear-gradient(135deg,#1b4332,#2d6a4f);border-radius:20px;padding:22px 20px;color:#fff;margin-bottom:20px">
+      <h2 style="font-size:22px;font-weight:800;margin-bottom:4px">Katalog Produk</h2>
+      <p id="prod-sub" style="font-size:13px;color:#a7f3d0">16 produk tersedia · Bandung</p>
+    </div>
+    <div class="cat-pills" id="cat-pills"></div>
+    <div id="s-info" style="display:none;background:#faf7f2;border:1px solid #ded6c9;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13px"></div>
+    <div class="product-grid" id="prod-grid"></div>
+    <div id="no-res" class="empty-state" style="display:none">
+      <div class="empty-emoji">🔍</div>
+      <div class="empty-title">Produk tidak ditemukan</div>
+      <div class="empty-sub">Coba kata kunci lain atau pilih kategori berbeda.</div>
+      <button class="btn btn-green" onclick="clearFilters()">Reset Filter</button>
+    </div>
+  </div>
+
+  <div class="page" id="page-branches">
+    <div style="background:linear-gradient(135deg,#2d6a4f,#40916c);border-radius:20px;padding:22px 20px;color:#fff;margin-bottom:20px">
+      <h2 style="font-size:22px;font-weight:800;margin-bottom:4px">Cabang Terdekat</h2>
+      <p style="font-size:13px;color:#a7f3d0">📍 Bandung, Jawa Barat · 4 cabang aktif</p>
+    </div>
+    <div id="branches-list"></div>
+  </div>
+
+  <div class="page" id="page-prebook">
+    <div class="prebook-header">
+      <h2>Pre-Book & Ambil</h2>
+      <p>Pesan sekarang, ambil kapan saja — tanpa antre.</p>
+    </div>
+    <div class="prebook-benefits">
+      <h3>✦ Keuntungan Pre-Book</h3>
+      <ul>
+        <li><span>💸</span><span>Diskon 5% otomatis untuk semua produk</span></li>
+        <li><span>🕐</span><span>Ambil dalam 24 jam, sesuka waktu kamu</span></li>
+        <li><span>✅</span><span>Produk sudah disiapkan, tidak perlu menunggu</span></li>
+        <li><span>⭐</span><span>Bonus +50 poin reward per transaksi</span></li>
+      </ul>
+    </div>
+    <div class="branch-picker">
+      <div>
+        <div class="bp-label">Cabang pengambilan</div>
+        <div class="bp-name" id="pb-bname">Cabang Dago</div>
+        <div class="bp-addr" id="pb-baddr">Jl. Ir. H. Juanda No. 123</div>
+      </div>
+      <button class="btn btn-outline" style="font-size:12px;padding:6px 12px" onclick="goPage('branches')">Ganti →</button>
+    </div>
+    <div id="pb-list"></div>
+  </div>
+
+  <div class="page" id="page-cart">
+    <div id="cart-view"></div>
+  </div>
+
+  <div class="page" id="page-orders">
+    <div class="orders-header"><h2>Riwayat & Reward</h2><p>Lihat pesanan dan tukar poin kamu.</p></div>
+    <div class="user-stats" id="user-stats"></div>
+    <div class="prog-wrap">
+      <div class="prog-label"><span id="prog-lvl">Gold</span><span id="prog-txt">1250 / 2000 poin menuju Platinum</span></div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:62.5%"></div></div>
+    </div>
+    <div class="sec-hdr"><h2>Reward Tersedia</h2><span class="sec-link" onclick="openRewardModal()">Lihat semua →</span></div>
+    <div class="reward-grid" id="reward-grid"></div>
+    <div class="sec-hdr"><h2>Riwayat Pesanan</h2></div>
+    <div id="order-hist"></div>
+  </div>
+</main>
+
+<nav>
+  <button class="nav-btn active" id="nav-home" onclick="goPage('home')"><span class="nav-emoji">🏠</span><span class="nav-label">Beranda</span></button>
+  <button class="nav-btn" id="nav-products" onclick="goPage('products')"><span class="nav-emoji">📚</span><span class="nav-label">Produk</span></button>
+  <button class="nav-btn" id="nav-branches" onclick="goPage('branches')"><span class="nav-emoji">📍</span><span class="nav-label">Cabang</span></button>
+  <button class="nav-btn" id="nav-prebook" onclick="goPage('prebook')"><span class="nav-emoji">✨</span><span class="nav-label">Pre-Book</span></button>
+  <button class="nav-btn" id="nav-orders" onclick="goPage('orders')"><span class="nav-emoji">📦</span><span class="nav-label">Pesanan</span></button>
+  <button class="nav-btn" id="nav-cart" onclick="goPage('cart')"><span class="nav-emoji">🛒</span><span class="nav-label">Keranjang</span><span class="nav-badge" id="nav-cbadge" style="display:none">0</span></button>
+</nav>
+
+<div id="order-modal" style="display:none" class="modal-bd" onclick="if(event.target===this)closeOrderModal()">
+  <div class="modal-box" id="order-modal-content"></div>
+</div>
+<div id="reward-modal" style="display:none" class="modal-bd" onclick="if(event.target===this)closeRewardModal()">
+  <div class="modal-box" id="reward-modal-content"></div>
+</div>
+
+<script>
+var PRODS=[
+  {id:1,name:'Kalkulus Dasar',cat:'textbook',price:85000,stock:15,rating:4.5,e:'📗',desc:'Buku kalkulus lengkap untuk semester 1 & 2. Dilengkapi latihan soal per bab.',author:'James Stewart',publisher:'Erlangga',pages:512,year:2022},
+  {id:2,name:'Pulpen Pilot G-2',cat:'stationery',price:8500,stock:200,rating:4.8,e:'🖊️',desc:'Pulpen gel premium, tinta hitam tahan lama. Favorit mahasiswa.'},
+  {id:3,name:'Buku Catatan Grid A5',cat:'notebook',price:18000,stock:50,rating:4.6,e:'📓',desc:'Dotgrid 160 halaman, kertas 80gsm. Cocok untuk bullet journal.'},
+  {id:4,name:'Fisika Universitas Vol.1',cat:'textbook',price:95000,stock:8,rating:4.7,e:'📘',desc:'Mekanika, termodinamika & gelombang. Edisi terbaru, QR soal interaktif.',author:'Hugh D. Young',publisher:'Gramedia Pustaka',pages:620,year:2023},
+  {id:5,name:'Stabilo Pastel 8 Warna',cat:'stationery',price:32000,stock:30,rating:4.4,e:'🖍️',desc:'Set 8 warna highlighter pastel. Tinta tidak tembus kertas tipis.'},
+  {id:6,name:'Manajemen Strategi Modern',cat:'professional',price:138000,stock:12,rating:4.9,e:'📕',desc:'Panduan strategi bisnis kontemporer dengan studi kasus perusahaan Indonesia.',author:'Rhenald Kasali',publisher:'Gramedia',pages:380,year:2023},
+  {id:7,name:'Pensil 2B Faber-Castell 12',cat:'stationery',price:22000,stock:80,rating:4.5,e:'✏️',desc:'Set 12 pensil 2B premium untuk ujian dan sketsa. Ujung awet.'},
+  {id:8,name:'Statistika untuk Penelitian',cat:'textbook',price:78000,stock:20,rating:4.6,e:'📊',desc:'Teori statistika terapan disertai contoh perhitungan SPSS.',author:'Sugiyono',publisher:'Alfabeta',pages:440,year:2021},
+  {id:9,name:'Bumi Manusia',cat:'fiction',price:89000,stock:22,rating:4.9,e:'📖',desc:'Karya agung Pramoedya Ananta Toer. Kisah Minke di era kolonial Belanda. Wajib baca.',author:'Pramoedya Ananta Toer',publisher:'Lentera Dipantara',pages:535,year:2005},
+  {id:10,name:'Laut Bercerita',cat:'fiction',price:79000,stock:18,rating:4.8,e:'🌊',desc:'Novel Leila S. Chudori tentang mahasiswa aktivis 1990-an. Menyentuh dan berlapis.',author:'Leila S. Chudori',publisher:'KPG',pages:379,year:2017},
+  {id:11,name:'Kimia Organik Dasar',cat:'textbook',price:105000,stock:9,rating:4.5,e:'⚗️',desc:'Materi kimia organik semester 3-4 dengan 300+ soal latihan lengkap.',author:'John McMurry',publisher:'Salemba Teknika',pages:700,year:2020},
+  {id:12,name:'Sticky Notes Washi 5 Pack',cat:'stationery',price:15000,stock:60,rating:4.7,e:'🗒️',desc:'Sticky notes bergambar motif washi tape. Perekat kuat, tidak merusak halaman.'},
+  {id:13,name:'Hukum Tata Negara Indonesia',cat:'professional',price:115000,stock:14,rating:4.6,e:'⚖️',desc:'Referensi komprehensif hukum konstitusi RI pasca reformasi. Putusan MK terbaru.',author:'Jimly Asshiddiqie',publisher:'Konstitusi Press',pages:580,year:2022},
+  {id:14,name:'Sejarah Reformasi 1998',cat:'politics',price:145000,stock:25,rating:4.7,e:'📜',desc:'Dokumentasi dan analisis akademis gerakan reformasi Indonesia. Edisi revisi.',author:'Vedi R. Hadiz (ed.)',publisher:'Pustaka LP3ES',pages:480,year:2023},
+  {id:15,name:'Whiteboard Portable A3',cat:'stationery',price:65000,stock:7,rating:4.3,e:'🪧',desc:'Papan whiteboard lipat A3 dengan 2 marker bawaan. Ideal belajar kelompok.'},
+  {id:16,name:'Akuntansi Keuangan Menengah',cat:'professional',price:125000,stock:11,rating:4.6,e:'💹',desc:'Standar IFRS terkini, laporan keuangan riil, soal komprehensif.',author:'Kieso, Weygandt, Warfield',publisher:'Bumi Aksara',pages:760,year:2022},
+];
+
+var BRANCHES=[
+  {id:1,name:'Cabang Dago',dist:0.8,addr:'Jl. Ir. H. Juanda No. 123, Dago',status:'Buka',phone:'(022) 250-1234',hours:'08.00–21.00',area:'Dekat ITB & UNPAD'},
+  {id:2,name:'Cabang Cihampelas',dist:1.5,addr:'Jl. Cihampelas No. 45, Coblong',status:'Buka',phone:'(022) 250-5678',hours:'09.00–20.00',area:'Kawasan Cihampelas Walk'},
+  {id:3,name:'Cabang BEC',dist:3.2,addr:'Bandung Electronic Center Lt.2, Jl. Purnawarman',status:'Buka',phone:'(022) 420-9876',hours:'10.00–20.00',area:'Pusat Kota Bandung'},
+  {id:4,name:'Cabang Buah Batu',dist:4.1,addr:'Jl. Buah Batu No. 207, Lengkong',status:'Buka',phone:'(022) 731-2233',hours:'08.00–21.00',area:'Dekat Telkom University'},
+];
+
+var PAY=[
+  {id:'transfer',name:'Transfer Bank',e:'🏦',desc:'BCA · Mandiri · BNI · BRI · BSI'},
+  {id:'ewallet',name:'E-Wallet',e:'💳',desc:'GoPay · OVO · Dana · ShopeePay'},
+  {id:'credit',name:'Kartu Kredit / Debit',e:'💰',desc:'Visa · Mastercard · JCB'},
+  {id:'cod',name:'Bayar di Tempat',e:'🤝',desc:'Cash on Delivery atau ambil sendiri'},
+];
+
+var REWARDS=[
+  {id:1,name:'Voucher Diskon 20%',pts:500,desc:'Diskon 20% untuk transaksi berikutnya (max Rp 50.000)',color:'#d97706'},
+  {id:2,name:'Gratis Ongkir 3×',pts:800,desc:'Ongkir gratis untuk 3 pesanan pengiriman',color:'#10b981'},
+  {id:3,name:'Pilih 1 Buku Gratis',pts:1500,desc:'1 buku pilihan senilai maksimal Rp 100.000',color:'#3b82f6'},
+  {id:4,name:'Cashback 15%',pts:1000,desc:'Cashback 15% ke dompet poin (max Rp 75.000)',color:'#8b5cf6'},
+  {id:5,name:'Member Premium 1 Bulan',pts:2000,desc:'Akses produk eksklusif + prioritas stok edisi terbatas',color:'#ec4899'},
+  {id:6,name:'Tote Bag Eksklusif',pts:1200,desc:'Merchandise tote bag kanvas Toko Buku SATU edisi terbatas',color:'#f97316'},
+];
+
+var CATS=[
+  {id:'all',name:'Semua',e:'📚'},
+  {id:'textbook',name:'Buku Kuliah',e:'📗'},
+  {id:'stationery',name:'Alat Tulis',e:'🖊️'},
+  {id:'professional',name:'Profesional',e:'💼'},
+  {id:'notebook',name:'Buku Catatan',e:'📓'},
+  {id:'fiction',name:'Fiksi & Sastra',e:'📖'},
+  {id:'politics',name:'Politik & Sejarah',e:'🏛️'},
+];
+
+// State
+var cart=[],orders=[],userPts=1250,selBranch=BRANCHES[0],selCat='all',searchQ='',currentPage='home';
+var checkoutStep=null,delMethod=null,payMethod=null,orderDet=null;
+
+function saveState(){localStorage.setItem('satu_o',JSON.stringify(orders));localStorage.setItem('satu_p',userPts);}
+function loadState(){
+  try{orders=JSON.parse(localStorage.getItem('satu_o')||'[]');}catch(e){orders=[];}
+  try{userPts=parseInt(localStorage.getItem('satu_p')||'1250');}catch(e){userPts=1250;}
+}
+
+// Toast
+function toast(msg,type,dur){
+  type=type||'s';dur=dur||3000;
+  var c=document.getElementById('toasts');
+  var el=document.createElement('div');
+  el.className='toast '+type;
+  var icons={s:'✓',i:'ℹ',w:'⚠',e:'✕'};
+  el.innerHTML='<span class="ti-'+type+'">'+icons[type]+'</span><span>'+msg+'</span>';
+  c.appendChild(el);
+  setTimeout(function(){el.classList.add('ex');setTimeout(function(){el.remove();},350);},dur);
+}
+
+// Nav
+function goPage(pg){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('page-'+pg).classList.add('active');
+  document.getElementById('nav-'+pg).classList.add('active');
+  currentPage=pg;
+  if(pg==='cart')renderCart();
+  if(pg==='orders')renderOrders();
+  if(pg==='products')renderProducts();
+  if(pg==='prebook')renderPrebook();
+  if(pg==='branches')renderBranches();
+  window.scrollTo(0,0);
+}
+
+// Cart helpers
+function cartCount(){return cart.reduce(function(s,i){return s+i.qty;},0);}
+function cartTotal(){return cart.reduce(function(s,i){return s+i.price*i.qty;},0);}
+function pbDisc(){return cart.filter(function(i){return i.pb;}).reduce(function(s,i){return s+i.price*i.qty*0.05;},0);}
+function delFee(){return delMethod==='delivery'&&selBranch.dist>1?10000:0;}
+function finalTot(){return cartTotal()-pbDisc()+delFee();}
+function ptsFromCart(){return Math.floor(finalTot()/1000)*10+(cart.some(function(i){return i.pb;})?50:0);}
+
+function addToCart(id,pb){
+  pb=pb||false;
+  var p=PRODS.find(function(x){return x.id===id;});
+  var ex=cart.find(function(x){return x.id===id;});
+  if(ex){ex.qty++;if(pb)ex.pb=true;}
+  else cart.push({id:p.id,name:p.name,price:p.price,e:p.e,qty:1,pb:pb,author:p.author||'',pages:p.pages||0});
+  updateCartUI();
+  if(pb){toast('"'+p.name+'" ditambahkan ke Pre-Book!','s');goPage('cart');}
+  else toast('"'+p.name+'" masuk keranjang.','s');
+}
+
+function updateQty(id,d){
+  var ex=cart.find(function(x){return x.id===id;});
+  if(!ex)return;
+  ex.qty=Math.max(0,ex.qty+d);
+  if(ex.qty===0)cart=cart.filter(function(x){return x.id!==id;});
+  updateCartUI();
+  if(currentPage==='cart')renderCart();
+}
+
+function removeItem(id){
+  var p=cart.find(function(x){return x.id===id;});
+  cart=cart.filter(function(x){return x.id!==id;});
+  updateCartUI();
+  if(currentPage==='cart')renderCart();
+  if(p)toast('"'+p.name+'" dihapus.','i');
+}
+
+function updateCartUI(){
+  var n=cartCount();
+  var b=document.getElementById('cart-badge');
+  var nb=document.getElementById('nav-cbadge');
+  b.style.display=n>0?'flex':'none';b.textContent=n;
+  nb.style.display=n>0?'flex':'none';nb.textContent=n;
+}
+
+// Search
+var sTimer=null;
+function onSearch(val){
+  searchQ=val;
+  document.getElementById('s-clr').style.display=val?'block':'none';
+  clearTimeout(sTimer);
+  sTimer=setTimeout(function(){
+    if(val.trim().length<2){closeSearch();return;}
+    var q=val.toLowerCase();
+    var res=PRODS.filter(function(p){
+      return p.name.toLowerCase().indexOf(q)>=0||(p.author||'').toLowerCase().indexOf(q)>=0||p.desc.toLowerCase().indexOf(q)>=0;
+    }).slice(0,6);
+    var drop=document.getElementById('s-drop');
+    if(!res.length){closeSearch();return;}
+    var html=res.map(function(p){
+      return '<div class="search-item" onclick="pickSearch(\''+p.cat+'\')">'+
+        '<span class="search-item-emoji">'+p.e+'</span>'+
+        '<div><div class="search-item-name">'+p.name+'</div>'+(p.author?'<div class="search-item-author">'+p.author+'</div>':'')+'</div>'+
+        '<span class="search-item-price">Rp '+rp(p.price)+'</span></div>';
+    }).join('');
+    html+='<button class="search-see-all" onclick="pickSearch(\'all\')">Lihat semua hasil →</button>';
+    drop.innerHTML=html;
+    drop.classList.add('open');
+  },250);
+}
+
+function pickSearch(cat){selCat=cat;closeSearch();goPage('products');}
+function closeSearch(){document.getElementById('s-drop').classList.remove('open');}
+function clearSearch(){searchQ='';document.getElementById('s-inp').value='';document.getElementById('s-clr').style.display='none';closeSearch();if(currentPage==='products')renderProducts();}
+function clearFilters(){searchQ='';selCat='all';document.getElementById('s-inp').value='';document.getElementById('s-clr').style.display='none';renderProducts();}
+
+// Helpers
+function rp(n){return n.toLocaleString('id-ID');}
+
+function lvlInfo(){
+  if(userPts>=2000)return{name:'Platinum',color:'#64748b'};
+  if(userPts>=1000)return{name:'Gold',color:'#d97706'};
+  if(userPts>=500)return{name:'Silver',color:'#6b7280'};
+  return{name:'Bronze',color:'#92400e'};
+}
+
+function starsHTML(r){
+  var h='';
+  for(var i=1;i<=5;i++)h+='<span class="'+(i<=Math.floor(r)?'star-on':'star-off')+'">★</span>';
+  return h;
+}
+
+function catName(id){var c=CATS.find(function(x){return x.id===id;});return c?c.name:id;}
+
+function productCardHTML(p){
+  return '<div class="product-card">'+
+    '<div class="product-emoji-box">'+p.e+'</div>'+
+    '<div class="product-body">'+
+    '<div class="product-tags">'+
+    '<span class="tag tag-green">'+catName(p.cat)+'</span>'+
+    (p.stock<10?'<span class="tag tag-red">Stok Terbatas</span>':'')+
+    '</div>'+
+    '<div class="product-name">'+p.name+'</div>'+
+    (p.author?'<div class="product-author">oleh '+p.author+'</div>':'')+
+    '<div class="product-desc">'+p.desc+'</div>'+
+    '<div class="stars">'+starsHTML(p.rating)+'<span class="rating-text">'+p.rating+'</span>'+
+    '<span class="'+(p.stock<10?'stock-low':'stock-ok')+'">Stok '+p.stock+'</span></div>'+
+    '<div class="product-price">Rp '+rp(p.price)+'</div>'+
+    '<div class="product-pts">+'+Math.floor(p.price/100)+' poin</div>'+
+    '<div class="product-actions">'+
+    '<button class="btn btn-green" onclick="addToCart('+p.id+')">+ Keranjang</button>'+
+    '<button class="btn-pb" onclick="addToCart('+p.id+',true)" title="Pre-Book — hemat 5%">PB</button>'+
+    '</div></div></div>';
+}
+
+// Home
+function renderHome(){
+  var lv=lvlInfo();
+  document.getElementById('h-pts').textContent=userPts;
+  document.getElementById('h-lvl').textContent='● '+lv.name;
+  document.getElementById('h-lvl').style.color=lv.color;
+  document.getElementById('pts-hdr-val').textContent=userPts;
+  document.getElementById('pts-hdr').style.display='flex';
+
+  var promos=[
+    {e:'🎓',t:'Diskon 30%',s:'Buku kuliah mahasiswa baru',fn:"selCat='textbook';goPage('products')"},
+    {e:'⚡',t:'Antar < 1 km',s:'Gratis ongkir express',fn:"goPage('branches')"},
+    {e:'📦',t:'Pre-Book & Ambil',s:'Tanpa antre di toko',fn:"goPage('prebook')"},
+    {e:'⭐',t:'Poin 2× Lipat',s:'Khusus weekend ini',fn:"goPage('orders')"},
+  ];
+  document.getElementById('promo-cards').innerHTML=promos.map(function(p){
+    return '<div class="promo-card" onclick="'+p.fn+'"><div class="promo-emoji">'+p.e+'</div><div class="promo-title">'+p.t+'</div><div class="promo-sub">'+p.s+'</div></div>';
+  }).join('');
+
+  document.getElementById('stats-row').innerHTML=[
+    {val:PRODS.length+'+',lab:'Produk'},{val:BRANCHES.length,lab:'Cabang'},{val:userPts,lab:'Poin kamu'},{val:lv.name,lab:'Level'},
+  ].map(function(s){return '<div class="stat-card"><div class="stat-val">'+s.val+'</div><div class="stat-lab">'+s.lab+'</div></div>';}).join('');
+
+  var popIds=[9,1,6,10,4,16];
+  var pop=popIds.map(function(id){return PRODS.find(function(p){return p.id===id;});}).filter(Boolean);
+  document.getElementById('popular-grid').innerHTML=pop.map(productCardHTML).join('');
+}
+
+// Products
+function renderProducts(){
+  document.getElementById('cat-pills').innerHTML=CATS.map(function(c){
+    return '<button class="cat-pill'+(selCat===c.id?' active':'')+'" onclick="setCat(\''+c.id+'\')">'+c.e+' '+c.name+'</button>';
+  }).join('');
+  var q=searchQ.toLowerCase();
+  var list=PRODS.filter(function(p){
+    var mc=selCat==='all'||p.cat===selCat;
+    var mq=!q||p.name.toLowerCase().indexOf(q)>=0||(p.author||'').toLowerCase().indexOf(q)>=0||p.desc.toLowerCase().indexOf(q)>=0;
+    return mc&&mq;
+  });
+  var si=document.getElementById('s-info');
+  if(searchQ){si.style.display='block';si.innerHTML='Hasil untuk <strong>"'+searchQ+'"</strong> — '+list.length+' produk <button onclick="clearFilters()" style="margin-left:10px;background:none;border:none;color:#2d6a4f;font-weight:700;cursor:pointer;font-size:13px">✕ Hapus</button>';}
+  else si.style.display='none';
+  var grid=document.getElementById('prod-grid');
+  var nr=document.getElementById('no-res');
+  if(list.length){grid.style.display='grid';nr.style.display='none';grid.innerHTML=list.map(productCardHTML).join('');}
+  else{grid.style.display='none';nr.style.display='block';}
+  document.getElementById('prod-sub').textContent=list.length+' produk tersedia · Bandung';
+}
+
+function setCat(id){selCat=id;renderProducts();}
+
+// Branches
+function renderBranches(){
+  document.getElementById('branches-list').innerHTML=BRANCHES.map(function(b){
+    var sel=selBranch.id===b.id;
+    return '<div class="branch-card'+(sel?' selected':'')+'" onclick="pickBranch('+b.id+')">'+
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">'+
+      '<div><div class="branch-name">'+b.name+'</div><div class="branch-addr">'+b.addr+'</div><div class="branch-area">'+b.area+'</div></div>'+
+      '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="badge-green">'+b.status+'</span>'+(sel?'<span style="font-size:11px;font-weight:700;color:#2d6a4f">✓ Dipilih</span>':'')+'</div></div>'+
+      '<div class="branch-meta"><span>📍 '+b.dist+' km</span><span>📞 '+b.phone+'</span><span>🕐 '+b.hours+'</span></div>'+
+      (b.dist<=1?'<div class="express-note">⚡ Gratis pengiriman express — estimasi 45 menit</div>':'')+
+      '<div class="branch-btns">'+
+      '<button class="btn btn-green" onclick="event.stopPropagation();selBranch=BRANCHES.find(function(x){return x.id==='+b.id+'});goPage(\'products\')">Lihat Produk</button>'+
+      '<button class="btn btn-outline" onclick="event.stopPropagation();selBranch=BRANCHES.find(function(x){return x.id==='+b.id+'});goPage(\'prebook\')">Pre-Book & Ambil</button>'+
+      '</div></div>';
+  }).join('');
+}
+
+function pickBranch(id){selBranch=BRANCHES.find(function(b){return b.id===id;});toast('Cabang '+selBranch.name+' dipilih.','i');renderBranches();updatePBBranch();}
+function updatePBBranch(){var n=document.getElementById('pb-bname');var a=document.getElementById('pb-baddr');if(n)n.textContent=selBranch.name;if(a)a.textContent=selBranch.addr;}
+
+// Prebook
+function renderPrebook(){
+  updatePBBranch();
+  document.getElementById('pb-list').innerHTML=PRODS.map(function(p){
+    return '<div class="prebook-item">'+
+      '<div class="prebook-emoji">'+p.e+'</div>'+
+      '<div class="prebook-info">'+
+      '<div class="prebook-name">'+p.name+'</div>'+
+      (p.author?'<div class="prebook-author">oleh '+p.author+'</div>':'')+
+      '<div class="prebook-desc">'+p.desc+'</div>'+
+      '<div class="prebook-prices">'+
+      '<span class="prebook-old">Rp '+rp(p.price)+'</span>'+
+      '<span class="prebook-new">Rp '+rp(Math.round(p.price*0.95))+'</span>'+
+      '<span class="prebook-save">Hemat 5%</span></div>'+
+      '<div style="font-size:11px;color:#b45309;margin-bottom:8px">+'+( Math.floor(p.price/100)+50)+' poin reward</div>'+
+      '<button class="btn btn-purple" style="width:100%;justify-content:center;font-size:13px;padding:9px" onclick="addToCart('+p.id+',true)">Pre-Book Sekarang</button>'+
+      '</div></div>';
+  }).join('');
+}
+
+// Cart
+function renderCart(){
+  var v=document.getElementById('cart-view');
+
+  if(checkoutStep==='delivery'){
+    var opts=[
+      {m:'delivery',e:'🚴',t:'Antar ke Alamat',d:selBranch.dist<=1?'Gratis ongkir — estimasi 45 menit':'Ongkir Rp 10.000 — estimasi 2–4 jam'},
+      {m:'pickup',e:'🏪',t:'Ambil di Toko',d:'Siap dalam 1–2 jam'},
+      {m:'prebook',e:'✨',t:'Pre-Book & Ambil',d:'Diskon 5% + bonus 50 poin · Ambil kapan saja 24 jam'},
+    ];
+    v.innerHTML='<div class="step-hdr"><button class="step-back" onclick="checkoutStep=null;renderCart()">←</button><span class="step-title">Metode Pengiriman</span></div>'+
+      opts.map(function(o){return '<button class="delivery-opt" onclick="delMethod=\''+o.m+'\';checkoutStep=\'payment\';renderCart()"><span class="delivery-emoji">'+o.e+'</span><div><div class="delivery-title">'+o.t+'</div><div class="delivery-desc">'+o.d+'</div></div><span class="delivery-arrow">›</span></button>';}).join('')+
+      '<div class="branch-picker" style="margin-top:12px"><div><div class="bp-label">Cabang saat ini</div><div class="bp-name">'+selBranch.name+'</div><div class="bp-addr">'+selBranch.addr+'</div></div><button class="btn btn-outline" style="font-size:12px;padding:6px 12px" onclick="goPage(\'branches\')">Ganti</button></div>';
+    return;
+  }
+
+  if(checkoutStep==='payment'){
+    var pts=Math.floor(finalTot()/1000)*10+(delMethod==='prebook'?50:0);
+    v.innerHTML='<div class="step-hdr"><button class="step-back" onclick="checkoutStep=\'delivery\';renderCart()">←</button><span class="step-title">Metode Pembayaran</span></div>'+
+      '<div class="summary-box" style="margin-bottom:16px"><h3>Ringkasan Pesanan</h3>'+
+      '<div class="summary-row"><span>Subtotal ('+cartCount()+' item)</span><span>Rp '+rp(cartTotal())+'</span></div>'+
+      (pbDisc()>0?'<div class="summary-row summary-green"><span>Diskon Pre-Book (5%)</span><span>− Rp '+rp(pbDisc())+'</span></div>':'')+
+      '<div class="summary-row"><span>Ongkos Kirim</span><span>'+(delFee()===0?'GRATIS':'Rp '+rp(delFee()))+'</span></div>'+
+      '<div class="summary-total"><span>Total</span><span>Rp '+rp(finalTot())+'</span></div>'+
+      '<div class="pts-preview">⭐ Anda akan mendapat +'+pts+' poin dari transaksi ini</div></div>'+
+      PAY.map(function(m){return '<button class="pay-method'+(payMethod===m.id?' selected':'')+'" onclick="payMethod=\''+m.id+'\';renderCart()"><span class="pay-emoji">'+m.e+'</span><div><div class="pay-name">'+m.name+'</div><div class="pay-desc">'+m.desc+'</div></div><div class="pay-radio'+(payMethod===m.id?' checked':'')+'">'+( payMethod===m.id?'✓':'')+'</div></button>';}).join('')+
+      '<button class="btn btn-full '+(payMethod?'btn-green':'btn-dis')+'" style="margin-top:8px" onclick="confirmPay()">Konfirmasi Pesanan</button>';
+    return;
+  }
+
+  if(checkoutStep==='success'){
+    var dlvLabel=delMethod==='delivery'?'Antar ke Alamat':delMethod==='pickup'?'Ambil di Toko':'Pre-Book & Ambil';
+    v.innerHTML='<div class="success-banner"><div class="big-e">🎉</div><h2>Pesanan Berhasil!</h2><p>Terima kasih, pesananmu sedang diproses.</p></div>'+
+      '<div class="order-info-card"><div class="oi-center"><div style="font-size:12px;color:#9c8f7d;margin-bottom:4px">Nomor Pesanan</div><div class="oi-ordernum">'+orderDet.num+'</div><div class="oi-date">'+orderDet.date+'</div></div>'+
+      '<div class="oi-grid">'+
+      '<div><div class="oi-label">Pengiriman</div><div class="oi-val">'+dlvLabel+'</div></div>'+
+      '<div><div class="oi-label">Estimasi</div><div class="oi-val">'+orderDet.est+'</div></div>'+
+      '<div><div class="oi-label">Cabang</div><div class="oi-val">'+orderDet.branch.name+'</div></div>'+
+      '<div><div class="oi-label">Total</div><div class="oi-val">Rp '+rp(orderDet.total)+'</div></div>'+
+      '</div><div class="pts-earned-box">+'+orderDet.ptsEarned+' poin diperoleh! Total poin kamu: '+userPts+'</div></div>'+
+      '<div class="two-btns">'+
+      '<button class="btn btn-green btn-full" onclick="resetCheckout()">Kembali ke Beranda</button>'+
+      '<button class="btn btn-outline btn-full" onclick="openOrderModal(orderDet)">Lihat Detail</button>'+
+      '</div>';
+    return;
+  }
+
+  if(!cart.length){
+    v.innerHTML='<h2 style="font-size:22px;font-weight:800;margin-bottom:20px">Keranjang Belanja</h2>'+
+      '<div class="empty-state"><div class="empty-emoji">🛒</div><div class="empty-title">Keranjang kosong</div><div class="empty-sub">Yuk mulai belanja sesuatu yang kamu butuhkan.</div><button class="btn btn-green" onclick="goPage(\'products\')">Mulai Belanja</button></div>';
+    return;
+  }
+
+  v.innerHTML='<h2 style="font-size:22px;font-weight:800;margin-bottom:16px">Keranjang Belanja</h2>'+
+    cart.map(function(item){
+      var effPrice=Math.round(item.price*(item.pb?0.95:1));
+      return '<div class="cart-item">'+
+        '<div class="cart-emoji">'+item.e+'</div>'+
+        '<div class="cart-info">'+
+        '<div class="cart-name">'+item.name+'</div>'+
+        (item.pb?'<span class="badge-purple" style="font-size:10px;margin-bottom:4px;display:inline-block">Pre-Book −5%</span><br>':'')+
+        '<div class="cart-price">Rp '+rp(effPrice)+'</div>'+
+        (item.pb?'<div class="cart-old">Rp '+rp(item.price)+'</div>':'')+
+        '<div style="display:flex;align-items:center;margin-top:8px">'+
+        '<div class="qty-wrap">'+
+        '<button class="qty-btn" onclick="updateQty('+item.id+',-1)">−</button>'+
+        '<span class="qty-val">'+item.qty+'</span>'+
+        '<button class="qty-btn" onclick="updateQty('+item.id+',1)">+</button>'+
+        '</div>'+
+        '<button class="remove-btn" onclick="removeItem('+item.id+')">Hapus</button>'+
+        '</div></div>'+
+        '<div class="cart-right">'+
+        '<div class="cart-subtotal">Rp '+rp(Math.round(item.price*item.qty*(item.pb?0.95:1)))+'</div>'+
+        '<div class="cart-pts-earned">+'+Math.floor(item.price*item.qty/100)+' pts</div>'+
+        '</div></div>';
+    }).join('')+
+    '<div class="summary-box"><h3>Ringkasan</h3>'+
+    '<div class="summary-row"><span>Subtotal</span><span>Rp '+rp(cartTotal())+'</span></div>'+
+    (pbDisc()>0?'<div class="summary-row summary-green"><span>Diskon Pre-Book</span><span>− Rp '+rp(pbDisc())+'</span></div>':'')+
+    '<div class="summary-total"><span>Total</span><span>Rp '+rp(cartTotal()-pbDisc())+'</span></div>'+
+    '<div class="pts-preview">⭐ +'+ptsFromCart()+' poin dari pembelian ini</div>'+
+    '<button class="btn btn-green btn-full" onclick="startCheckout()">Lanjut ke Pembayaran →</button></div>';
+}
+
+function startCheckout(){
+  if(!cart.length)return;
+  if(cart.some(function(i){return i.pb;})){delMethod='prebook';checkoutStep='payment';}
+  else checkoutStep='delivery';
+  renderCart();
+}
+
+function confirmPay(){
+  if(!payMethod){toast('Pilih metode pembayaran dulu.','w');return;}
+  var num='SB'+Date.now().toString().slice(-7);
+  var pts=Math.floor(finalTot()/1000)*10+(delMethod==='prebook'?50:0);
+  orderDet={
+    num:num,
+    date:new Date().toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short'}),
+    items:cart.slice(),total:finalTot(),delMethod:delMethod,payMethod:payMethod,
+    branch:{name:selBranch.name,addr:selBranch.addr,dist:selBranch.dist},
+    status:delMethod==='prebook'?'ready':'processing',
+    ptsEarned:pts,
+    est:delMethod==='delivery'?(selBranch.dist<=1?'45–90 menit':'2–4 jam'):delMethod==='prebook'?'Siap diambil sekarang':'1–2 jam',
+  };
+  userPts+=pts;orders.unshift(orderDet);checkoutStep='success';
+  cart=[];updateCartUI();saveState();renderHome();renderCart();
+}
+
+function resetCheckout(){checkoutStep=null;delMethod=null;payMethod=null;orderDet=null;goPage('home');}
+
+// Orders
+function renderOrders(){
+  var lv=lvlInfo();
+  document.getElementById('pts-hdr-val').textContent=userPts;
+  document.getElementById('user-stats').innerHTML=[
+    {val:lv.name,name:'Level',sub:userPts+' poin',color:lv.color},
+    {val:orders.length,name:'Total Pesanan',sub:orders.filter(function(o){return o.status==='delivered';}).length+' selesai',color:'#2d6a4f'},
+    {val:userPts,name:'Poin Kamu',sub:'Rp 1.000 = 10 pts',color:'#d97706'},
+  ].map(function(s){return '<div class="user-stat"><div class="user-stat-val" style="color:'+s.color+'">'+s.val+'</div><div class="user-stat-name">'+s.name+'</div><div class="user-stat-sub">'+s.sub+'</div></div>';}).join('');
+  document.getElementById('prog-lvl').textContent=lv.name;
+  document.getElementById('prog-txt').textContent=userPts+' / 2000 poin menuju Platinum';
+  document.getElementById('prog-fill').style.width=Math.min(userPts/2000*100,100)+'%';
+  document.getElementById('reward-grid').innerHTML=REWARDS.slice(0,4).map(function(r){
+    var can=userPts>=r.pts;
+    return '<div class="reward-card">'+
+      '<div class="reward-top"><div class="reward-icon-box" style="background:'+r.color+'1a">🎁</div><div><div class="reward-name">'+r.name+'</div><div class="reward-desc">'+r.desc+'</div></div></div>'+
+      '<div class="reward-bottom"><span class="reward-pts" style="color:'+r.color+'">'+r.pts+' poin</span>'+
+      (can?'<button class="reward-btn" style="background:'+r.color+'" onclick="redeemReward('+r.id+')">Tukar</button>':
+        '<button class="reward-btn reward-btn-dis">Kurang '+(r.pts-userPts)+'</button>')+
+      '</div></div>';
+  }).join('');
+  var oh=document.getElementById('order-hist');
+  if(!orders.length){oh.innerHTML='<div class="empty-state"><div class="empty-emoji">📦</div><div class="empty-title">Belum ada pesanan</div><div class="empty-sub">Mulai belanja dan pantau pesananmu di sini.</div><button class="btn btn-green" onclick="goPage(\'products\')">Mulai Belanja</button></div>';return;}
+  var sLabel={processing:'Diproses',ready:'Siap Diambil',delivered:'Terkirim',cancelled:'Dibatalkan'};
+  var sCls={processing:'badge-amber',ready:'badge-green',delivered:'badge-blue',cancelled:'badge-purple'};
+  oh.innerHTML=orders.map(function(o,i){
+    return '<div class="ohi" onclick="openOrderModal(orders['+i+'])">'+
+      '<div class="ohi-top">'+
+      '<div><div class="ohi-num">#'+o.num+'</div><div class="ohi-date">'+o.date+'</div></div>'+
+      '<div style="text-align:right"><span class="'+(sCls[o.status]||'badge-amber')+'">'+( sLabel[o.status]||o.status)+'</span><div class="ohi-total">Rp '+rp(o.total)+'</div></div></div>'+
+      '<div class="ohi-meta"><span>'+o.items.length+' item</span><span>·</span><span>'+o.branch.name+'</span><span>·</span><span class="ohi-pts">+'+o.ptsEarned+' poin</span></div></div>';
+  }).join('');
+}
+
+function redeemReward(id){
+  var r=REWARDS.find(function(x){return x.id===id;});
+  if(!r||userPts<r.pts){toast('Poin belum cukup.','w');return;}
+  userPts-=r.pts;
+  var code=r.name.replace(/[^a-zA-Z]/g,'').slice(0,3).toUpperCase()+Date.now().toString().slice(-5);
+  saveState();toast('Berhasil! Kode reward: '+code,'s',5000);closeRewardModal();renderOrders();renderHome();
+}
+
+// Modals
+function openOrderModal(o){
+  if(!o)return;
+  var dlv={delivery:'Antar ke Alamat',pickup:'Ambil di Toko',prebook:'Pre-Book & Ambil'};
+  var pm=PAY.find(function(m){return m.id===o.payMethod;});
+  document.getElementById('order-modal-content').innerHTML=
+    '<div class="modal-hdr"><div class="modal-title">Detail Pesanan</div><button class="modal-close" onclick="closeOrderModal()">✕</button></div>'+
+    '<div style="font-size:12px;color:#9c8f7d;margin-bottom:14px">#'+o.num+' · '+o.date+'</div>'+
+    o.items.map(function(item){
+      return '<div class="om-item"><span class="om-emoji">'+item.e+'</span><div><div class="om-name">'+item.name+'</div><div class="om-qty">Qty: '+item.qty+(item.pb?' (Pre-Book −5%)':'')+'</div></div><span class="om-price">Rp '+rp(Math.round(item.price*item.qty*(item.pb?0.95:1)))+'</span></div>';
+    }).join('')+
+    '<div class="om-summary">'+
+    '<div class="om-row"><span>Total Bayar</span><span style="font-weight:700">Rp '+rp(o.total)+'</span></div>'+
+    '<div class="om-row" style="color:#b45309;font-weight:600"><span>Poin diperoleh</span><span>+'+o.ptsEarned+'</span></div></div>'+
+    '<div class="om-grid2">'+
+    '<div class="om-info" style="background:#dbeafe"><div class="oi-label">Pengiriman</div><div class="oi-val">'+( dlv[o.delMethod]||o.delMethod)+'</div><div style="font-size:11px;color:#5c5145;margin-top:2px">'+o.branch.name+'</div></div>'+
+    '<div class="om-info" style="background:#d1fae5"><div class="oi-label">Pembayaran</div><div class="oi-val">'+(pm?pm.name:o.payMethod)+'</div><div style="font-size:11px;color:#5c5145;margin-top:2px">'+(pm?pm.desc:'')+'</div></div>'+
+    '</div>'+
+    '<button class="btn btn-green btn-full" style="margin-top:16px" onclick="closeOrderModal()">Tutup</button>';
+  document.getElementById('order-modal').style.display='flex';
+}
+
+function closeOrderModal(){document.getElementById('order-modal').style.display='none';}
+
+function openRewardModal(){
+  document.getElementById('reward-modal-content').innerHTML=
+    '<div class="modal-hdr"><div class="modal-title">🎁 Tukar Poin</div><button class="modal-close" onclick="closeRewardModal()">✕</button></div>'+
+    '<p style="font-size:13px;color:#7c7263;margin-bottom:14px">Poin kamu: <strong style="color:#d97706">'+userPts+' pts</strong></p>'+
+    REWARDS.map(function(r){
+      var can=userPts>=r.pts;
+      return '<div class="rmi"><div class="rmi-icon" style="background:'+r.color+'1a">🎁</div>'+
+        '<div class="rmi-body"><div class="rmi-name">'+r.name+'</div><div class="rmi-desc">'+r.desc+'</div><div class="rmi-pts" style="color:'+r.color+'">'+r.pts+' poin</div></div>'+
+        (can?'<button class="reward-btn" style="background:'+r.color+';flex-shrink:0" onclick="redeemReward('+r.id+')">Tukar</button>':
+          '<button class="reward-btn reward-btn-dis" style="flex-shrink:0">Kurang<br>'+(r.pts-userPts)+' pts</button>')+
+        '</div>';
+    }).join('')+
+    '<div class="earn-box"><h4>Cara mendapat poin</h4><ul>'+
+    '<li><span>✓</span><span>Setiap Rp 1.000 pembelian = 10 poin</span></li>'+
+    '<li><span>✓</span><span>Pre-Book produk = +50 poin bonus</span></li>'+
+    '<li><span>✓</span><span>Beri ulasan produk = +20 poin</span></li>'+
+    '<li><span>✓</span><span>Ajak teman daftar = +100 poin</span></li>'+
+    '</ul></div>';
+  document.getElementById('reward-modal').style.display='flex';
+}
+
+function closeRewardModal(){document.getElementById('reward-modal').style.display='none';}
+
+// Init
+loadState();
+renderHome();
+updateCartUI();
+</script>
+</body>
+</html>

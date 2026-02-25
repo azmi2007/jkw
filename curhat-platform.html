@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LambeUtas — Platform Curhat Anonim</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #000000;
+  --surface: #0f0f0f;
+  --surface2: #1a1a1a;
+  --surface3: #222222;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.12);
+  --accent: #e05577;
+  --accent-glow: rgba(224,85,119,0.18);
+  --accent-hover: #ea6688;
+  --gold: #c8a97e;
+  --text: #e7e9ea;
+  --text-muted: #71767b;
+  --text-dim: #333;
+  --like: #f91880;
+  --like-bg: rgba(249,24,128,0.1);
+  --danger: #e07070;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::after {
+  content:'';
+  position:fixed; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:9999;
+}
+
+/* ── LOGIN ── */
+#loginPage {
+  display:flex; align-items:center; justify-content:center;
+  min-height:100vh; padding:20px;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%, rgba(224,85,119,0.09) 0%, transparent 70%);
+}
+.login-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:20px; padding:48px 44px; width:100%; max-width:420px;
+  position:relative; overflow:hidden;
+  animation:fadeUp .55s cubic-bezier(.22,1,.36,1) both;
+}
+.login-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent); opacity:.5;
+}
+.login-brand { display:flex; align-items:center; gap:13px; margin-bottom:32px; }
+.logo { font-family:'Playfair Display',serif; font-size:2.4rem; color:var(--text); letter-spacing:-1px; line-height:1; }
+.logo-tagline { font-size:.78rem; color:var(--text-muted); font-weight:300; margin-top:3px; line-height:1.5; }
+.field-group { margin-bottom:18px; }
+label { display:block; font-size:.72rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:1.1px; margin-bottom:7px; }
+input[type="email"],input[type="password"] {
+  width:100%; background:var(--surface2); border:1px solid var(--border);
+  border-radius:10px; color:var(--text); font-family:'DM Sans',sans-serif;
+  font-size:.92rem; padding:13px 15px; outline:none;
+  transition:border-color .25s, box-shadow .25s;
+}
+input:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow); }
+input.error { border-color:var(--danger); box-shadow:0 0 0 3px rgba(224,112,112,.12); }
+.field-hint { font-size:.72rem; color:var(--text-muted); margin-top:5px; }
+.field-hint.error-msg { color:var(--danger); display:none; }
+.field-hint.error-msg.show { display:block; animation:shake .3s ease; }
+.btn-primary {
+  width:100%; padding:14px; background:var(--accent); border:none; border-radius:50px;
+  color:#fff; font-family:'DM Sans',sans-serif; font-size:.92rem; font-weight:700;
+  cursor:pointer; transition:background .2s, transform .15s, box-shadow .2s; margin-top:6px;
+}
+.btn-primary:hover { background:var(--accent-hover); box-shadow:0 6px 20px rgba(224,85,119,.3); }
+.btn-primary:active { transform:scale(.98); }
+.btn-primary:disabled { opacity:.5; cursor:not-allowed; }
+
+/* ── MAIN APP ── */
+#mainApp { display:none; }
+.x-layout { display:flex; max-width:1280px; margin:0 auto; min-height:100vh; }
+
+/* ── LEFT SIDEBAR ── */
+.sidebar-left {
+  width:275px; flex-shrink:0; position:sticky; top:0; height:100vh;
+  padding:12px 12px 20px; display:flex; flex-direction:column;
+  border-right:1px solid var(--border); overflow-y:auto;
+}
+.sb-logo { display:flex; align-items:center; gap:10px; padding:10px 14px 18px; text-decoration:none; cursor:pointer; }
+.sb-logo-text { font-family:'Playfair Display',serif; font-size:1.55rem; color:var(--text); letter-spacing:-.5px; }
+.sb-nav { flex:1; }
+.sb-nav-item {
+  display:flex; align-items:center; gap:16px; padding:12px 14px; border-radius:50px;
+  cursor:pointer; transition:background .2s; margin-bottom:2px; font-size:.98rem;
+  font-weight:500; color:var(--text); border:none; background:none; width:100%; text-align:left;
+}
+.sb-nav-item:hover { background:var(--surface2); }
+.sb-nav-item.active { font-weight:800; }
+.sb-nav-item .nav-icon { width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
+.sb-bottom { margin-top:auto; }
+.sb-user { display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:50px; cursor:pointer; transition:background .2s; }
+.sb-user:hover { background:var(--surface2); }
+.sb-avatar { width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--gold)); display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:700; color:#fff; flex-shrink:0; letter-spacing:.5px; }
+.sb-user-info { flex:1; min-width:0; }
+.sb-user-name { font-size:.88rem; font-weight:700; }
+.sb-user-hash { font-size:.73rem; color:var(--text-muted); font-family:monospace; }
+.sb-logout { background:none; border:none; color:var(--text-muted); cursor:pointer; padding:4px; border-radius:50%; transition:color .2s; display:flex; align-items:center; }
+.sb-logout:hover { color:var(--danger); }
+
+/* ── FEED COL ── */
+.feed-col { flex:1; min-width:0; border-right:1px solid var(--border); }
+.feed-topbar { position:sticky; top:0; background:rgba(0,0,0,0.82); backdrop-filter:blur(20px); border-bottom:1px solid var(--border); z-index:50; }
+.feed-topbar-header { padding:14px 18px 0; }
+.feed-topbar-title { font-size:1.12rem; font-weight:800; letter-spacing:-.3px; }
+
+.cat-tabs { display:flex; overflow-x:auto; scrollbar-width:none; border-top:1px solid var(--border); margin-top:4px; }
+.cat-tabs::-webkit-scrollbar { display:none; }
+.cat-tab {
+  flex-shrink:0; padding:14px 18px; font-size:.875rem; font-weight:500;
+  color:var(--text-muted); cursor:pointer; transition:color .2s;
+  position:relative; border:none; background:none; font-family:'DM Sans',sans-serif; white-space:nowrap;
+}
+.cat-tab::after {
+  content:''; position:absolute; bottom:0; left:50%; right:50%;
+  height:3px; background:var(--accent); border-radius:2px 2px 0 0;
+  transition:left .25s, right .25s;
+}
+.cat-tab:hover { color:var(--text); background:rgba(255,255,255,0.03); }
+.cat-tab.active { color:var(--text); font-weight:700; }
+.cat-tab.active::after { left:14px; right:14px; }
+
+/* Compose */
+.compose-wrap { padding:14px 18px; border-bottom:1px solid var(--border); display:flex; gap:12px; }
+.compose-avatar { width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--gold)); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:700; color:#fff; margin-top:2px; }
+.compose-right { flex:1; min-width:0; }
+.compose-right textarea {
+  width:100%; background:none; border:none; outline:none; color:var(--text);
+  font-family:'DM Sans',sans-serif; font-size:1.08rem; font-weight:400;
+  resize:none; min-height:68px; line-height:1.65; caret-color:var(--accent);
+}
+.compose-right textarea::placeholder { color:var(--text-dim); }
+.compose-divider { height:1px; background:var(--border); margin:8px 0; }
+.compose-footer-row { display:flex; align-items:center; justify-content:space-between; }
+.compose-tools { display:flex; align-items:center; gap:2px; }
+.compose-tool-btn { width:34px; height:34px; border-radius:50%; border:none; background:none; color:var(--accent); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s; }
+.compose-tool-btn:hover { background:var(--accent-glow); }
+.compose-meta { display:flex; align-items:center; gap:10px; }
+.char-ring { width:28px; height:28px; }
+.char-ring svg { transform:rotate(-90deg); }
+.char-ring-bg { fill:none; stroke:var(--surface3); stroke-width:3; }
+.char-ring-fill { fill:none; stroke:var(--accent); stroke-width:3; stroke-linecap:round; transition:stroke-dashoffset .15s, stroke .2s; }
+.btn-post { background:var(--accent); border:none; border-radius:50px; color:#fff; font-family:'DM Sans',sans-serif; font-size:.875rem; font-weight:700; padding:8px 20px; cursor:pointer; transition:background .2s, transform .15s; }
+.btn-post:hover { background:var(--accent-hover); }
+.btn-post:active { transform:scale(.96); }
+.btn-post:disabled { opacity:.4; cursor:not-allowed; }
+
+/* Cat picker inside compose */
+.cat-picker-row { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; align-items:center; }
+.cat-pill { padding:5px 12px; border-radius:50px; border:1px solid var(--border2); background:none; color:var(--text-muted); font-family:'DM Sans',sans-serif; font-size:.76rem; cursor:pointer; transition:all .2s; white-space:nowrap; }
+.cat-pill:hover { border-color:var(--accent); color:var(--accent); }
+.cat-pill.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+
+/* Sort row */
+.sort-row { padding:8px 18px; display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--border); }
+.sort-lbl { font-size:.76rem; color:var(--text-muted); }
+.sort-pill { padding:5px 13px; border-radius:50px; border:1px solid var(--border2); background:none; color:var(--text-muted); font-family:'DM Sans',sans-serif; font-size:.78rem; cursor:pointer; transition:all .2s; }
+.sort-pill:hover { border-color:var(--accent); color:var(--accent); }
+.sort-pill.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+
+/* Mod error */
+.mod-error { background:rgba(224,112,112,.07); border:1px solid rgba(224,112,112,.2); border-radius:8px; padding:9px 12px; font-size:.79rem; color:var(--danger); margin:6px 0 0; display:none; line-height:1.6; animation:fadeUp .25s ease; }
+.mod-error.show { display:block; }
+
+/* Posts */
+.post-card { border-bottom:1px solid var(--border); padding:14px 18px; display:flex; gap:12px; transition:background .15s; cursor:default; animation:fadeIn .3s ease both; }
+.post-card:hover { background:rgba(255,255,255,0.018); }
+.post-avatar { width:40px; height:40px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:.65rem; font-weight:700; color:var(--text-muted); font-family:monospace; background:var(--surface2); border:1px solid var(--border); }
+.post-right { flex:1; min-width:0; }
+.post-header { display:flex; align-items:center; gap:6px; margin-bottom:5px; flex-wrap:wrap; }
+.post-hash { font-size:.875rem; font-weight:700; font-family:monospace; }
+.post-anon-badge { font-size:.7rem; color:var(--text-muted); background:var(--surface2); padding:2px 7px; border-radius:10px; display:flex; align-items:center; gap:4px; }
+.anon-dot { width:4px; height:4px; background:#5dba6e; border-radius:50%; }
+.post-cat-tag { font-size:.7rem; padding:2px 8px; border-radius:10px; font-weight:600; }
+.post-time { font-size:.78rem; color:var(--text-muted); margin-left:auto; white-space:nowrap; }
+.post-body { font-size:.95rem; line-height:1.72; color:var(--text); word-break:break-word; margin-bottom:10px; }
+.post-actions { display:flex; }
+.post-action-btn { display:flex; align-items:center; gap:6px; border:none; background:none; color:var(--text-muted); font-family:'DM Sans',sans-serif; font-size:.82rem; cursor:pointer; padding:5px 10px; border-radius:50px; transition:all .18s; }
+.post-action-btn.like-action:hover { color:var(--like); background:var(--like-bg); }
+.post-action-btn.liked { color:var(--like); }
+.heart-icon { display:inline-block; }
+.post-action-btn.liked .heart-icon { animation:heartPop .3s ease; }
+
+/* Right sidebar */
+.sidebar-right { width:350px; flex-shrink:0; padding:14px 18px; position:sticky; top:0; height:100vh; overflow-y:auto; }
+.sb-widget { background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; margin-bottom:16px; }
+.sb-widget-title { padding:14px 18px 12px; font-size:1.05rem; font-weight:800; letter-spacing:-.2px; border-bottom:1px solid var(--border); }
+.stat-row { display:flex; }
+.stat-item { flex:1; padding:14px 18px; text-align:center; border-right:1px solid var(--border); }
+.stat-item:last-child { border-right:none; }
+.stat-num { font-size:1.6rem; font-weight:800; color:var(--accent); }
+.stat-label { font-size:.7rem; color:var(--text-muted); margin-top:2px; }
+.trending-item { padding:10px 18px; border-bottom:1px solid var(--border); cursor:pointer; transition:background .15s; }
+.trending-item:last-child { border-bottom:none; }
+.trending-item:hover { background:var(--surface2); }
+.trending-label { font-size:.7rem; color:var(--text-muted); margin-bottom:1px; }
+.trending-tag { font-size:.88rem; font-weight:700; }
+.trending-count { font-size:.72rem; color:var(--text-muted); margin-top:1px; }
+.sb-footer { font-size:.7rem; color:#2a2a2a; padding:14px 0 0; line-height:1.9; }
+
+/* Empty state */
+.empty-state { text-align:center; padding:60px 20px; color:var(--text-muted); }
+.empty-icon { font-size:2.5rem; margin-bottom:12px; opacity:.25; }
+.empty-state p { font-size:.86rem; font-style:italic; }
+
+/* Toast */
+.toast { position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--surface2); border:1px solid var(--border2); border-radius:10px; padding:10px 20px; font-size:.83rem; color:var(--text); z-index:10000; transition:transform .35s cubic-bezier(.34,1.56,.64,1), opacity .3s; opacity:0; pointer-events:none; white-space:nowrap; }
+.toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+.toast.success { border-color:rgba(93,186,110,.35); }
+.toast.error { border-color:rgba(224,112,112,.35); }
+
+/* Spinner */
+.spinner { width:14px; height:14px; border:2px solid rgba(255,255,255,.3); border-top-color:#fff; border-radius:50%; animation:spin .65s linear infinite; display:inline-block; vertical-align:middle; }
+
+/* Mobile topbar */
+.mobile-topbar { display:none; position:fixed; top:0; left:0; right:0; height:52px; background:rgba(0,0,0,.88); backdrop-filter:blur(18px); border-bottom:1px solid var(--border); align-items:center; justify-content:space-between; padding:0 16px; z-index:200; }
+.mobile-logo { font-family:'Playfair Display',serif; font-size:1.25rem; }
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes shake { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-5px); } 75% { transform:translateX(5px); } }
+@keyframes heartPop { 0% { transform:scale(1); } 50% { transform:scale(1.55); } 100% { transform:scale(1); } }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* Category colors */
+.cat-akademik  { background:rgba(59,130,246,.14);  color:#60a5fa; }
+.cat-fasilitas { background:rgba(16,185,129,.14);   color:#34d399; }
+.cat-sosial    { background:rgba(245,158,11,.14);   color:#fbbf24; }
+.cat-karir     { background:rgba(139,92,246,.14);   color:#a78bfa; }
+.cat-lainnya   { background:rgba(107,114,128,.14);  color:#9ca3af; }
+.cat-perasaan  { background:rgba(224,85,119,.14);   color:#e05577; }
+
+/* Responsive */
+@media(max-width:1200px){
+  .sidebar-left { width:70px; }
+  .sb-logo-text { display:none; }
+  .sb-nav-item > span:last-child { display:none; }
+  .sb-nav-item { justify-content:center; padding:12px; }
+  .sb-user-info, .sb-logout { display:none; }
+  .sb-user { justify-content:center; }
+  .sidebar-right { width:300px; }
+}
+@media(max-width:900px){ .sidebar-right { display:none; } }
+@media(max-width:600px){
+  .sidebar-left { display:none; }
+  .mobile-topbar { display:flex; }
+  .feed-col { padding-top:52px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="loginPage">
+  <div class="login-card">
+    <div class="login-brand">
+      <svg width="52" height="44" viewBox="0 0 80 64" fill="none" style="flex-shrink:0;filter:drop-shadow(0 3px 10px rgba(224,85,119,.45))">
+        <path d="M8 28 Q18 14 32 22 Q40 18 48 22 Q62 14 72 28 Q62 24 40 28 Q18 24 8 28Z" fill="#c8375a"/>
+        <ellipse cx="40" cy="38" rx="32" ry="16" fill="#e05577"/>
+        <path d="M10 36 Q40 56 70 36 Q62 50 40 52 Q18 50 10 36Z" fill="#b82e50"/>
+        <path d="M24 30 Q40 28 56 30 Q56 36 40 37 Q24 36 24 30Z" fill="white" opacity=".92"/>
+        <line x1="32" y1="30" x2="31.5" y2="36" stroke="#eee" stroke-width=".8" opacity=".5"/>
+        <line x1="40" y1="29" x2="40" y2="36.5" stroke="#eee" stroke-width=".8" opacity=".5"/>
+        <line x1="48" y1="30" x2="48.5" y2="36" stroke="#eee" stroke-width=".8" opacity=".5"/>
+        <path d="M30 36 Q40 44 50 36 Q46 42 40 43 Q34 42 30 36Z" fill="#e07090" opacity=".8"/>
+        <ellipse cx="30" cy="32" rx="9" ry="3.5" fill="rgba(255,255,255,.2)" transform="rotate(-12 30 32)"/>
+      </svg>
+      <div>
+        <div class="logo">LambeUtas</div>
+        <div class="logo-tagline">Ceritakan apa yang ingin kamu ceritakan —<br>tanpa nama, tanpa jejak.</div>
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Email SATU</label>
+      <input type="email" id="emailInput" placeholder="namamu@satu.ac.id" autocomplete="off"/>
+      <div class="field-hint">Hanya email <strong>@satu.ac.id</strong> yang diterima</div>
+      <div class="field-hint error-msg" id="emailError"></div>
+    </div>
+    <div class="field-group">
+      <label>Kata Sandi</label>
+      <input type="password" id="passInput" placeholder="Minimal 6 karakter"/>
+      <div class="field-hint error-msg" id="passError"></div>
+    </div>
+    <button class="btn-primary" id="loginBtn" onclick="handleLogin()">Masuk</button>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="mainApp">
+
+  <div class="mobile-topbar">
+    <span class="mobile-logo">LambeUtas</span>
+    <button class="sb-logout" onclick="handleLogout()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </button>
+  </div>
+
+  <div class="x-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar-left">
+      <div class="sb-logo">
+        <svg width="32" height="27" viewBox="0 0 80 64" fill="none" style="flex-shrink:0">
+          <path d="M8 28 Q18 14 32 22 Q40 18 48 22 Q62 14 72 28 Q62 24 40 28 Q18 24 8 28Z" fill="#c8375a"/>
+          <ellipse cx="40" cy="38" rx="32" ry="16" fill="#e05577"/>
+          <path d="M10 36 Q40 56 70 36 Q62 50 40 52 Q18 50 10 36Z" fill="#b82e50"/>
+          <path d="M24 30 Q40 28 56 30 Q56 36 40 37 Q24 36 24 30Z" fill="white" opacity=".9"/>
+          <path d="M30 36 Q40 44 50 36 Q46 42 40 43 Q34 42 30 36Z" fill="#e07090" opacity=".8"/>
+        </svg>
+        <span class="sb-logo-text">LambeUtas</span>
+      </div>
+
+      <nav class="sb-nav">
+        <button class="sb-nav-item active" id="snv-semua" onclick="setCategory('semua')">
+          <span class="nav-icon">🏠</span><span>Beranda</span>
+        </button>
+        <button class="sb-nav-item" id="snv-akademik" onclick="setCategory('akademik')">
+          <span class="nav-icon">📚</span><span>Akademik</span>
+        </button>
+        <button class="sb-nav-item" id="snv-fasilitas" onclick="setCategory('fasilitas')">
+          <span class="nav-icon">🏫</span><span>Fasilitas</span>
+        </button>
+        <button class="sb-nav-item" id="snv-sosial" onclick="setCategory('sosial')">
+          <span class="nav-icon">👥</span><span>Sosial</span>
+        </button>
+        <button class="sb-nav-item" id="snv-perasaan" onclick="setCategory('perasaan')">
+          <span class="nav-icon">💭</span><span>Perasaan</span>
+        </button>
+        <button class="sb-nav-item" id="snv-karir" onclick="setCategory('karir')">
+          <span class="nav-icon">💼</span><span>Karir</span>
+        </button>
+        <button class="sb-nav-item" id="snv-lainnya" onclick="setCategory('lainnya')">
+          <span class="nav-icon">✨</span><span>Lainnya</span>
+        </button>
+      </nav>
+
+      <div class="sb-bottom">
+        <div class="sb-user">
+          <div class="sb-avatar" id="sbAvatar">--</div>
+          <div class="sb-user-info">
+            <div class="sb-user-name">Anonim</div>
+            <div class="sb-user-hash" id="sbUserHash"></div>
+          </div>
+          <button class="sb-logout" onclick="handleLogout()" title="Keluar">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER FEED -->
+    <main class="feed-col">
+      <div class="feed-topbar">
+        <div class="feed-topbar-header">
+          <div class="feed-topbar-title" id="feedTitle">Beranda</div>
+        </div>
+        <div class="cat-tabs">
+          <button class="cat-tab active" data-cat="semua"     onclick="setCategory('semua')">Semua</button>
+          <button class="cat-tab" data-cat="akademik"  onclick="setCategory('akademik')">📚 Akademik</button>
+          <button class="cat-tab" data-cat="fasilitas" onclick="setCategory('fasilitas')">🏫 Fasilitas</button>
+          <button class="cat-tab" data-cat="sosial"    onclick="setCategory('sosial')">👥 Sosial</button>
+          <button class="cat-tab" data-cat="perasaan"  onclick="setCategory('perasaan')">💭 Perasaan</button>
+          <button class="cat-tab" data-cat="karir"     onclick="setCategory('karir')">💼 Karir</button>
+          <button class="cat-tab" data-cat="lainnya"   onclick="setCategory('lainnya')">✨ Lainnya</button>
+        </div>
+      </div>
+
+      <!-- Compose -->
+      <div class="compose-wrap">
+        <div class="compose-avatar" id="composeAvatar">--</div>
+        <div class="compose-right">
+          <textarea id="msgInput" placeholder="Apa yang ingin kamu curhatin?" maxlength="500" oninput="onMsgInput()" onkeydown="onMsgKeydown(event)" rows="3"></textarea>
+          <div class="cat-picker-row">
+            <span style="font-size:.73rem;color:var(--text-muted);">Kategori:</span>
+            <button class="cat-pill active" data-cat="perasaan"  onclick="selectCat('perasaan')">💭 Perasaan</button>
+            <button class="cat-pill" data-cat="akademik"  onclick="selectCat('akademik')">📚 Akademik</button>
+            <button class="cat-pill" data-cat="fasilitas" onclick="selectCat('fasilitas')">🏫 Fasilitas</button>
+            <button class="cat-pill" data-cat="sosial"    onclick="selectCat('sosial')">👥 Sosial</button>
+            <button class="cat-pill" data-cat="karir"     onclick="selectCat('karir')">💼 Karir</button>
+            <button class="cat-pill" data-cat="lainnya"   onclick="selectCat('lainnya')">✨ Lainnya</button>
+          </div>
+          <div class="mod-error" id="modError"></div>
+          <div class="compose-divider"></div>
+          <div class="compose-footer-row">
+            <div class="compose-tools">
+              <button class="compose-tool-btn" title="Pesan terkirim sebagai anonim">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              </button>
+            </div>
+            <div class="compose-meta">
+              <div class="char-ring">
+                <svg width="28" height="28" viewBox="0 0 28 28">
+                  <circle class="char-ring-bg" cx="14" cy="14" r="11"/>
+                  <circle class="char-ring-fill" id="charRing" cx="14" cy="14" r="11" stroke-dasharray="69.115" stroke-dashoffset="69.115"/>
+                </svg>
+              </div>
+              <div style="width:1px;height:26px;background:var(--border2)"></div>
+              <button class="btn-post" id="sendBtn" onclick="handleSend()">Kirim</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sort -->
+      <div class="sort-row">
+        <span class="sort-lbl">Urut:</span>
+        <button class="sort-pill active" id="sortTime" onclick="setSortMode('time')">🕐 Terbaru</button>
+        <button class="sort-pill" id="sortLike" onclick="setSortMode('likes')">❤ Terpopuler</button>
+      </div>
+
+      <div id="feed"></div>
+    </main>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="sidebar-right">
+      <div class="sb-widget">
+        <div class="sb-widget-title">📊 Statistik</div>
+        <div class="stat-row">
+          <div class="stat-item"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Curhatan</div></div>
+          <div class="stat-item"><div class="stat-num" id="statLikes">0</div><div class="stat-label">Total Like</div></div>
+        </div>
+      </div>
+
+      <div class="sb-widget">
+        <div class="sb-widget-title">🔥 Trending Kategori</div>
+        <div id="trendingList"></div>
+      </div>
+
+      <div class="sb-widget">
+        <div class="sb-widget-title">🔒 Privasi</div>
+        <div style="padding:12px 18px;font-size:.79rem;color:var(--text-muted);line-height:1.75;">
+          Identitasmu dienkripsi & tidak dapat diketahui siapapun. Hanya email <strong style="color:var(--text)">@satu.ac.id</strong> yang bisa masuk. Jangan sebut nama siapapun.
+        </div>
+      </div>
+
+      <div class="sb-footer">LambeUtas · Platform Curhat Anonim<br>Khusus Civitas Akademika SATU</div>
+    </aside>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS = {
+  akademik:  { label:'Akademik',  emoji:'📚', cls:'cat-akademik'  },
+  fasilitas: { label:'Fasilitas', emoji:'🏫', cls:'cat-fasilitas' },
+  sosial:    { label:'Sosial',    emoji:'👥', cls:'cat-sosial'    },
+  perasaan:  { label:'Perasaan',  emoji:'💭', cls:'cat-perasaan'  },
+  karir:     { label:'Karir',     emoji:'💼', cls:'cat-karir'     },
+  lainnya:   { label:'Lainnya',   emoji:'✨', cls:'cat-lainnya'   },
+};
+const CAT_TITLES = { semua:'Beranda', akademik:'Akademik', fasilitas:'Fasilitas', sosial:'Sosial', perasaan:'Perasaan', karir:'Karir', lainnya:'Lainnya' };
+
+let currentUser=null, messages=[], sortMode='time', liked={}, activeCategory='semua', composeCat='perasaan';
+
+// MODERATION
+const FORBIDDEN = [
+  /\b(cina|china|chink|aseng|keling|negro|nigger|nigga|goy|jancok|anc[i1]ng|babi\s+lo|baj[i1]ngan|bajingan|b[a4]ngs[a4]t|monyet\s+lo)\b/i,
+  /\b(ras[i1]s|rasis|diskriminasi\s+ras|supremasi\s+putih|white\s+supremacy)\b/i,
+  /\b(kafir\s+harus|bunuh\s+.*agama|agama\s+sampah|islam\s+teroris|kristen\s+brengsek)\b/i,
+];
+const ID_NAMES = ['andi','budi','siti','dewi','rini','agus','ahmad','ali','anita','bambang','citra','dian','eko','fajar','gita','hendra','indah','joko','kartika','lestari','mira','nadia','oka','putri','reza','sari','tika','umar','vina','wati','yudi','zainab','achmad','bayu','cahya','deni','endang','fitri','gunawan','hasan','iwan','jaya','kusuma','lina','melati','nanang','oktavia','purnama','rahayu','surya','taufik','utami','wahyu','yanto','zahra'];
+
+function moderate(text) {
+  for (const p of FORBIDDEN) if (p.test(text)) return {ok:false,reason:'Pesan mengandung kata-kata SARA, rasisme, atau ujaran kebencian. Mohon revisi.'};
+  const words=text.split(/\s+/); let cap=0;
+  for (const w of words) { if(/^[A-Z][a-z]{2,}$/.test(w)){cap++;if(cap>=2)return{ok:false,reason:'Terdeteksi nama orang (dua kata kapital). Jangan sebut nama siapapun.'};} else cap=0; }
+  for (const w of text.toLowerCase().split(/\s+/)) { const c=w.replace(/[^a-z]/g,''); if(ID_NAMES.includes(c)&&c.length>3)return{ok:false,reason:`Terdeteksi nama orang ("${c}"). Hindari menyebut nama demi privasi.`}; }
+  return {ok:true};
+}
+
+// HASH
+function hashEmail(e){ let h=0; for(let i=0;i<e.length;i++)h=((h<<5)-h+e.charCodeAt(i))|0; const x=Math.abs(h).toString(16).padStart(8,'0').toUpperCase(); return `${x.slice(0,4)}…${x.slice(4)}`; }
+function anonId(e){ const r='lu_v1_'+e+'_salt'; let h=5381; for(let i=0;i<r.length;i++)h=((h<<5)+h)^r.charCodeAt(i); return Math.abs(h).toString(36).padStart(8,'0').toUpperCase(); }
+function genId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+
+// LOGIN
+function handleLogin(){
+  const email=document.getElementById('emailInput').value.trim();
+  const pass=document.getElementById('passInput').value;
+  let ok=true;
+  ['emailError','passError'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  ['emailInput','passInput'].forEach(id=>document.getElementById(id).classList.remove('error'));
+  if(!email.endsWith('@satu.ac.id')){setErr('emailError','emailInput','Email harus menggunakan domain @satu.ac.id');ok=false;}
+  if(pass.length<6){setErr('passError','passInput','Kata sandi minimal 6 karakter');ok=false;}
+  if(!ok)return;
+  const btn=document.getElementById('loginBtn');
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Memverifikasi…';
+  setTimeout(()=>{
+    currentUser={email,anonId:anonId(email),displayHash:hashEmail(email)};
+    const init=currentUser.displayHash.slice(0,2);
+    document.getElementById('sbAvatar').textContent=init;
+    document.getElementById('composeAvatar').textContent=init;
+    document.getElementById('sbUserHash').textContent=currentUser.displayHash;
+    loadDemo();
+    document.getElementById('loginPage').style.display='none';
+    document.getElementById('mainApp').style.display='block';
+    renderFeed(); updateStats(); updateTrending();
+    btn.disabled=false; btn.innerHTML='Masuk';
+  },900);
+}
+function setErr(eId,iId,msg){ const e=document.getElementById(eId); e.textContent=msg; e.classList.add('show'); document.getElementById(iId).classList.add('error'); }
+document.getElementById('passInput').addEventListener('keydown',e=>{if(e.key==='Enter')handleLogin();});
+
+function handleLogout(){
+  currentUser=null; messages=[]; liked={};
+  document.getElementById('loginPage').style.display='flex';
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('emailInput').value='';
+  document.getElementById('passInput').value='';
+  document.getElementById('msgInput').value='';
+  resetRing();
+}
+
+// COMPOSE CAT
+function selectCat(cat){
+  composeCat=cat;
+  document.querySelectorAll('.cat-pill').forEach(b=>b.classList.toggle('active',b.dataset.cat===cat));
+}
+
+// MSG INPUT
+function onMsgInput(){
+  const val=document.getElementById('msgInput').value;
+  const pct=val.length/500;
+  const ring=document.getElementById('charRing');
+  ring.style.strokeDashoffset=Math.max(0,69.115-(pct*69.115));
+  ring.style.stroke=pct>0.9?'#e07070':'var(--accent)';
+  if(!val.length){ document.getElementById('modError').classList.remove('show'); document.getElementById('msgInput').classList.remove('error'); }
+}
+function resetRing(){ const r=document.getElementById('charRing'); r.style.strokeDashoffset='69.115'; r.style.stroke='var(--accent)'; }
+function onMsgKeydown(e){ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))handleSend(); }
+
+// SEND
+function handleSend(){
+  const text=document.getElementById('msgInput').value.trim();
+  if(!text){showToast('Tulis curhatanmu dulu ya.','error');return;}
+  const mod=moderate(text);
+  const modEl=document.getElementById('modError');
+  const ta=document.getElementById('msgInput');
+  if(!mod.ok){ modEl.textContent='⚠ '+mod.reason; modEl.classList.add('show'); ta.classList.add('error'); ta.focus(); return; }
+  modEl.classList.remove('show'); ta.classList.remove('error');
+  const btn=document.getElementById('sendBtn');
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>';
+  setTimeout(()=>{
+    messages.unshift({id:genId(),displayHash:currentUser.displayHash,text,cat:composeCat,ts:Date.now(),likes:0});
+    ta.value=''; resetRing();
+    btn.disabled=false; btn.innerHTML='Kirim';
+    renderFeed(messages[0].id); updateStats(); updateTrending();
+    showToast('✓ Curhatanmu terkirim!','success');
+  },420);
+}
+
+// CATEGORY
+function setCategory(cat){
+  activeCategory=cat;
+  document.querySelectorAll('.cat-tab').forEach(b=>b.classList.toggle('active',b.dataset.cat===cat));
+  ['semua','akademik','fasilitas','sosial','perasaan','karir','lainnya'].forEach(c=>{
+    const el=document.getElementById('snv-'+c);
+    if(el)el.classList.toggle('active',c===cat);
+  });
+  document.getElementById('feedTitle').textContent=CAT_TITLES[cat]||cat;
+  renderFeed();
+}
+
+// SORT
+function setSortMode(m){
+  sortMode=m;
+  document.getElementById('sortTime').classList.toggle('active',m==='time');
+  document.getElementById('sortLike').classList.toggle('active',m==='likes');
+  renderFeed();
+}
+
+// RENDER
+function renderFeed(newId){
+  const feed=document.getElementById('feed');
+  let list=activeCategory==='semua'?[...messages]:messages.filter(m=>m.cat===activeCategory);
+  list.sort((a,b)=>sortMode==='likes'?b.likes-a.likes:b.ts-a.ts);
+  if(!list.length){
+    const label=activeCategory==='semua'?'':`di kategori ${CATS[activeCategory]?.emoji} ${CATS[activeCategory]?.label}`;
+    feed.innerHTML=`<div class="empty-state"><div class="empty-icon">🌙</div><p>Belum ada curhatan ${label}. Jadilah yang pertama!</p></div>`;
+    return;
+  }
+  feed.innerHTML=list.map((m,i)=>{
+    const iL=liked[m.id], isNew=m.id===newId;
+    const cat=CATS[m.cat]||CATS.lainnya;
+    const delay=isNew?0:Math.min(i*0.025,0.2);
+    const init=m.displayHash.slice(0,2);
+    return`<div class="post-card" style="animation-delay:${delay}s">
+  <div class="post-avatar">${init}</div>
+  <div class="post-right">
+    <div class="post-header">
+      <span class="post-hash">${m.displayHash}</span>
+      <span class="post-anon-badge"><span class="anon-dot"></span>Anonim</span>
+      <span class="post-cat-tag ${cat.cls}">${cat.emoji} ${cat.label}</span>
+      <span class="post-time">${fmtTime(m.ts)}</span>
+    </div>
+    <div class="post-body">${esc(m.text)}</div>
+    <div class="post-actions">
+      <button class="post-action-btn like-action${iL?' liked':''}" onclick="toggleLike('${m.id}')">
+        <span class="heart-icon">${iL?'❤':'♡'}</span> <span>${m.likes}</span>
+      </button>
+    </div>
+  </div>
+</div>`;
+  }).join('');
+}
+
+// LIKE
+function toggleLike(id){
+  const m=messages.find(x=>x.id===id); if(!m)return;
+  if(liked[id]){liked[id]=false;m.likes=Math.max(0,m.likes-1);}else{liked[id]=true;m.likes++;}
+  renderFeed(); updateStats(); updateTrending();
+}
+
+// STATS
+function updateStats(){
+  document.getElementById('statTotal').textContent=messages.length;
+  document.getElementById('statLikes').textContent=messages.reduce((s,m)=>s+m.likes,0);
+}
+function updateTrending(){
+  const counts={};
+  for(const m of messages)counts[m.cat]=(counts[m.cat]||0)+1;
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const el=document.getElementById('trendingList');
+  if(!sorted.length){el.innerHTML='<div style="padding:12px 18px;font-size:.8rem;color:var(--text-muted)">Belum ada data.</div>';return;}
+  el.innerHTML=sorted.map(([cat,count],i)=>{
+    const info=CATS[cat]||CATS.lainnya;
+    return`<div class="trending-item" onclick="setCategory('${cat}')">
+  <div class="trending-label">Trending #${i+1} · Kategori</div>
+  <div class="trending-tag">${info.emoji} ${info.label}</div>
+  <div class="trending-count">${count} curhatan</div>
+</div>`;
+  }).join('');
+}
+
+// UTILS
+function fmtTime(ts){ const d=Date.now()-ts; if(d<60000)return'baru saja'; if(d<3600000)return`${Math.floor(d/60000)} mnt`; if(d<86400000)return`${Math.floor(d/3600000)} jam`; return new Date(ts).toLocaleDateString('id-ID',{day:'numeric',month:'short'}); }
+function esc(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+let tT; function showToast(msg,type=''){const el=document.getElementById('toast');el.textContent=msg;el.className=`toast show${type?' '+type:''}`;clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('show'),2600);}
+
+// DEMO
+function loadDemo(){
+  messages=[
+    {id:genId(),displayHash:'A3F1…92CE',text:'Jadwal kuliah semester ini padat banget, hampir nggak ada jeda buat istirahat. Semoga ada evaluasi dari dosen ya 🙏',cat:'akademik',ts:Date.now()-1000*60*45,likes:27},
+    {id:genId(),displayHash:'7B2E…D041',text:'Kantin kampus perlu diperluas dong. Setiap jam makan antriannya panjang banget, banyak yang akhirnya skip makan.',cat:'fasilitas',ts:Date.now()-1000*60*120,likes:41},
+    {id:genId(),displayHash:'C9A0…5F3B',text:'Terima kasih buat dosen-dosen yang masih mau balas pertanyaan mahasiswa di luar jam kuliah. Kalian luar biasa!',cat:'akademik',ts:Date.now()-1000*60*300,likes:89},
+    {id:genId(),displayHash:'44D7…1C88',text:'WiFi perpustakaan sudah lebih baik minggu ini, tapi kadang masih putus-putus saat dipakai riset. Mohon ditingkatkan lagi.',cat:'fasilitas',ts:Date.now()-1000*60*60*5,likes:15},
+    {id:genId(),displayHash:'F1E3…88A2',text:'Tolong ada ruang istirahat khusus mahasiswa yang lebih nyaman. Susah cari tempat duduk yang tenang di antara kelas.',cat:'fasilitas',ts:Date.now()-1000*60*60*8,likes:33},
+    {id:genId(),displayHash:'8C2D…F74A',text:'Ngerasa stuck banget sekarang. Tugas numpuk, semangat nol. Siapa yang sama? 😮‍💨',cat:'perasaan',ts:Date.now()-1000*60*60*2,likes:62},
+    {id:genId(),displayHash:'3E9B…11CD',text:'Ada yang punya info lowongan magang di bidang desain grafis? Butuh pengalaman sebelum lulus!',cat:'karir',ts:Date.now()-1000*60*60*12,likes:19},
+    {id:genId(),displayHash:'9F4A…E302',text:'Teman sekelompok nggak pernah ngerjain bagiannya, tapi minta nama tetap dicantumkan. Capek banget ngerasain ini terus.',cat:'sosial',ts:Date.now()-1000*60*60*6,likes:77},
+    {id:genId(),displayHash:'2B7C…5A88',text:'Parkiran motor udah penuh padahal jam 7 pagi. Mohon ditambah area parkirnya!',cat:'fasilitas',ts:Date.now()-1000*60*60*3,likes:28},
+    {id:genId(),displayHash:'6D1E…C290',text:'Semester ini saya berhasil lulus ujian yang sudah 2 kali gagal. Nggak ada yang tau, tapi rasanya luar biasa 🥹',cat:'perasaan',ts:Date.now()-1000*60*30,likes:104},
+  ];
+}
+</script>
+</body>
+</html>
